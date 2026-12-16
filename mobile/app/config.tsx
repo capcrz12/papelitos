@@ -304,6 +304,13 @@ export default function ConfigScreen() {
               onValueChange={setShowIndividualStats}
             />
           </View>
+          <TouchableOpacity
+            style={styles.privacyLink}
+            onPress={() => router.push("/privacy")}
+            accessibilityRole="link"
+          >
+            <Text style={styles.privacyLinkText}>Política de privacidad</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.card}>
@@ -411,6 +418,14 @@ const styles = StyleSheet.create({
   switchLabel: {
     color: "#374151",
     fontWeight: "600",
+  },
+  privacyLink: {
+    paddingVertical: 10,
+  },
+  privacyLinkText: {
+    color: "#1d4ed8",
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
   summaryText: {
     color: "#374151",

@@ -1,63 +1,31 @@
 # Política de Privacidad - QueRule
 
-**Última actualización:** 18 de marzo de 2026
+**Última actualización:** 16 de diciembre de 2026
 
-## 1. Introducción
+## 1. Resumen
 
-QueRule ("la Aplicación") se compromete a proteger tu privacidad. Esta Política de Privacidad explica cómo recopilamos, usamos y protegemos tu información personal.
+QueRule es un juego que funciona por completo en tu dispositivo. No tiene cuentas de usuario, anuncios ni herramientas de analítica, y no recopila ni comparte datos personales.
 
-## 2. Información que Recopilamos
+## 2. Datos de la partida
 
-QueRule es una aplicación de juego social que funciona localmente en tu dispositivo. **No recopilamos ni almacenamos información personal** de los usuarios en servidores externos.
+Los nombres de jugadores y equipos, las palabras y las puntuaciones que introduces se usan solo para jugar. Se mantienen temporalmente en la memoria del dispositivo: la aplicación no los guarda de forma permanente ni los envía a ningún servidor.
 
-La Aplicación puede acceder a:
+## 3. Permisos
 
-- **Micrófono** (si lo permites): solo para funciones de audio dentro del juego.
-- **Almacenamiento local**: para guardar datos de la partida en tu dispositivo.
+QueRule no accede al micrófono, la cámara, la ubicación ni los contactos. Solo utiliza permisos técnicos, como los necesarios para reproducir los sonidos del juego.
 
-## 3. Cómo Usamos tu Información
+## 4. Google Play
 
-Cualquier información procesada por la Aplicación se mantiene **exclusivamente en tu dispositivo**. No se envía a servidores externos ni se comparte con terceros.
+Si instalas la aplicación desde Google Play, Google puede tratar datos sobre la descarga, el uso o los fallos de la aplicación según su propia política de privacidad y los ajustes de tu dispositivo.
 
-## 4. Permisos de la Aplicación
+## 5. Tus derechos
 
-QueRule solicita los siguientes permisos:
+Como no recopilamos datos personales, no conservamos información tuya que podamos consultar, corregir o eliminar. Si nos escribes por correo, usaremos tu dirección y tu mensaje únicamente para responderte, y puedes pedirnos que los eliminemos.
 
-- **RECORD_AUDIO**: Para permitir funciones de audio del juego (opcional, tú controlas).
-- **MODIFY_AUDIO_SETTINGS**: Para gestionar configuración de audio durante el juego.
+## 6. Cambios en esta política
 
-## 5. Datos de Terceros
+Si cambia la forma en que la aplicación trata los datos, actualizaremos esta política y la fecha que aparece al principio.
 
-La Aplicación puede usar servicios de terceros como:
+## 7. Contacto
 
-- **Expo (React Native)**: para distribución y análisis básico no identificable.
-
-Estos servicios están sujetos a sus propias políticas de privacidad.
-
-## 6. Seguridad
-
-Aunque QueRule procesa información localmente, tomamos en serio la seguridad. Te recomendamos:
-
-- Mantener tu dispositivo actualizado.
-- No compartir tu dispositivo durante partidas sensibles.
-
-## 7. Derechos del Usuario
-
-Tienes derecho a:
-
-- Eliminar la Aplicación y todos sus datos del dispositivo en cualquier momento.
-- Negar permisos en la configuración de tu dispositivo.
-- Solicitar información sobre cualquier dato que recolectemos.
-
-## 8. Cambios en Esta Política
-
-Podemos actualizar esta Política de Privacidad ocasionalmente. Te notificaremos de cambios significativos mediante una Nueva versión de la Aplicación.
-
-## 9. Contacto
-
-Si tienes preguntas sobre esta Política de Privacidad, contacta a:
-**Email:** carlospcrz01.dev@gmail.com
-
----
-
-**Esta aplicación está diseñada para proteger tu privacidad. Los datos de tu juego permanecen en tu dispositivo.**
+Para cualquier pregunta sobre privacidad, escribe a carlospcrz01.dev@gmail.com.
