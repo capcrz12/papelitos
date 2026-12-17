@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useReducer } from "react";
-import { StyleSheet, Text } from "react-native";
+import { AppState, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -54,11 +54,33 @@ function Match() {
   const [match, dispatch] = useReducer(matchReducer, null, () =>
     createMatch({ setup, words, seed: createSeed() }),
   );
+
+  const { phase } = match;
+  const pause = useCallback(() => {
+    if (phase === "countdown") sounds.stopAll();
+    if (phase === "turn") sounds.pauseAll();
+    dispatch({ type: "pause" });
+  }, [phase, sounds]);
+
+  const resume = () => {
+    sounds.resumeAll();
+    dispatch({ type: "resume" });
+  };
+
+  // Una llamada o salir de la app no deben gastar el tiempo del turno.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") pause();
+    });
+    return () => subscription.remove();
+  }, [pause]);
+
   const allowExit = useConfirmExit({
     enabled: true,
     title: "Salir de la partida",
     message: "La partida actual se perderá. ¿Quieres salir de todos modos?",
     cancelLabel: "Seguir jugando",
+    onAttempt: pause,
   });
 
   useEffect(() => {
@@ -121,6 +143,9 @@ function Match() {
             seconds={setup.settings.timePerTurn}
             skipsLeft={match.skipsLeft}
             skipDisabled={!canSkip(match)}
+            paused={match.paused}
+            onPause={pause}
+            onResume={resume}
             onCorrect={markCorrect}
             onSkip={skip}
             onUrgent={() => void sounds.play("clock")}

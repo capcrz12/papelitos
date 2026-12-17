@@ -7,6 +7,8 @@ import {
   View,
 } from "react-native";
 import { AnimatePresence, MotiView } from "moti";
+import { Ionicons } from "@expo/vector-icons";
+import { Button } from "../Button";
 import { useTurnTimer } from "../../hooks/useTurnTimer";
 import { getWordFontSize } from "./getWordFontSize";
 
@@ -20,6 +22,9 @@ interface ActiveTurnProps {
   seconds: number;
   skipsLeft: number | null;
   skipDisabled: boolean;
+  paused: boolean;
+  onPause: () => void;
+  onResume: () => void;
   onCorrect: () => void;
   onSkip: () => void;
   /** Se llama una vez por turno, cuando queda poco tiempo. */
@@ -33,12 +38,15 @@ export function ActiveTurn({
   seconds,
   skipsLeft,
   skipDisabled,
+  paused,
+  onPause,
+  onResume,
   onCorrect,
   onSkip,
   onUrgent,
   onTimeout,
 }: ActiveTurnProps) {
-  const timeLeft = useTurnTimer(seconds, onTimeout);
+  const timeLeft = useTurnTimer(seconds, paused, onTimeout);
   const { width } = useWindowDimensions();
   const fontSize = getWordFontSize(word, width - WORD_HORIZONTAL_SPACE);
   const isUrgent = timeLeft <= URGENT_SECONDS;
@@ -57,7 +65,7 @@ export function ActiveTurn({
           transition={{ type: "timing", duration: 260 }}
           style={styles.activeScorePill}
         >
-          <Text style={styles.activeScoreLabel}>Aciertos en esta ronda</Text>
+          <Text style={styles.activeScoreLabel}>Aciertos</Text>
           <Text style={styles.activeScoreValue}>{roundScore}</Text>
         </MotiView>
 
@@ -80,49 +88,74 @@ export function ActiveTurn({
             {timeLeft}s
           </Text>
         </MotiView>
-      </View>
 
-      <View style={styles.activeWordStage}>
-        <AnimatePresence>
-          <MotiView
-            key={word}
-            from={{ opacity: 0, scale: 0.9, translateY: 20 }}
-            animate={{ opacity: 1, scale: 1, translateY: 0 }}
-            exit={{ opacity: 0, scale: 0.9, translateY: -18 }}
-            transition={{ type: "timing", duration: 240 }}
-            style={styles.wordContent}
+        {!paused && (
+          <TouchableOpacity
+            style={styles.pauseButton}
+            onPress={onPause}
+            accessibilityRole="button"
+            accessibilityLabel="Pausar"
           >
-            <Text
-              style={[styles.wordText, { fontSize }]}
-              maxFontSizeMultiplier={1}
-            >
-              {word}
-            </Text>
-          </MotiView>
-        </AnimatePresence>
+            <Ionicons name="pause" size={26} color="#0f172a" />
+          </TouchableOpacity>
+        )}
       </View>
 
-      <View style={styles.activeActionsDock}>
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            styles.skipButton,
-            skipDisabled && styles.actionButtonDisabled,
-          ]}
-          onPress={onSkip}
-          disabled={skipDisabled}
-        >
-          <Text style={styles.actionButtonText}>
-            {skipsLeft === null ? "Pasar" : `Pasar (${skipsLeft})`}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.correctButton]}
-          onPress={onCorrect}
-        >
-          <Text style={styles.actionButtonText}>Correcto</Text>
-        </TouchableOpacity>
-      </View>
+      {paused ? (
+        <View style={styles.activeWordStage}>
+          <View style={[styles.wordContent, styles.pausedCard]}>
+            <Text style={styles.pausedTitle}>En pausa</Text>
+            <Text style={styles.pausedHint}>
+              La palabra está oculta y el tiempo, parado.
+            </Text>
+            <Button title="Continuar" onPress={onResume} size="large" />
+          </View>
+        </View>
+      ) : (
+        <>
+          <View style={styles.activeWordStage}>
+            <AnimatePresence>
+              <MotiView
+                key={word}
+                from={{ opacity: 0, scale: 0.9, translateY: 20 }}
+                animate={{ opacity: 1, scale: 1, translateY: 0 }}
+                exit={{ opacity: 0, scale: 0.9, translateY: -18 }}
+                transition={{ type: "timing", duration: 240 }}
+                style={styles.wordContent}
+              >
+                <Text
+                  style={[styles.wordText, { fontSize }]}
+                  maxFontSizeMultiplier={1}
+                >
+                  {word}
+                </Text>
+              </MotiView>
+            </AnimatePresence>
+          </View>
+
+          <View style={styles.activeActionsDock}>
+            <TouchableOpacity
+              style={[
+                styles.actionButton,
+                styles.skipButton,
+                skipDisabled && styles.actionButtonDisabled,
+              ]}
+              onPress={onSkip}
+              disabled={skipDisabled}
+            >
+              <Text style={styles.actionButtonText}>
+                {skipsLeft === null ? "Pasar" : `Pasar (${skipsLeft})`}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.correctButton]}
+              onPress={onCorrect}
+            >
+              <Text style={styles.actionButtonText}>Correcto</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -194,6 +227,29 @@ const styles = StyleSheet.create({
   },
   activeTimerValueUrgent: {
     color: "#991b1b",
+  },
+  pauseButton: {
+    width: 56,
+    borderRadius: 24,
+    backgroundColor: "rgba(255, 255, 255, 0.84)",
+    borderWidth: 1,
+    borderColor: "#fed7aa",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pausedCard: {
+    gap: 16,
+  },
+  pausedTitle: {
+    color: "#0f172a",
+    fontSize: 36,
+    fontWeight: "900",
+  },
+  pausedHint: {
+    color: "#4b5563",
+    fontSize: 16,
+    fontWeight: "600",
+    textAlign: "center",
   },
   activeWordStage: {
     flex: 1,

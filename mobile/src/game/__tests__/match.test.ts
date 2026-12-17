@@ -115,6 +115,31 @@ describe("turno", () => {
   });
 });
 
+describe("pausa", () => {
+  it("bloquea el turno hasta que se reanuda", () => {
+    const paused = run(beginTurn(newMatch()), "pause");
+    expect(paused.paused).toBe(true);
+    expect(run(paused, "correct", "skip", "timeout")).toBe(paused);
+
+    const resumed = run(paused, "resume", "correct");
+    expect(resumed.paused).toBe(false);
+    expect(resumed.teamScores[1]).toBe(1);
+  });
+
+  it("cancela la cuenta atrás sin perder el turno", () => {
+    const ready = run(newMatch(), "closeRoundIntro");
+    const match = run(ready, "prepareTurn", "pause");
+    expect(match.phase).toBe("ready");
+    expect(match.paused).toBe(false);
+    expect(getCurrentPlayer(match)?.name).toBe("Ana");
+  });
+
+  it("no hace nada fuera del turno", () => {
+    const match = newMatch();
+    expect(run(match, "pause", "resume")).toBe(match);
+  });
+});
+
 describe("rondas", () => {
   it("al acertar la última palabra da la ronda y repone las palabras", () => {
     const match = run(beginTurn(newMatch()), "correct", "correct", "correct");

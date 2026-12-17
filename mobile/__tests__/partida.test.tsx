@@ -1,5 +1,5 @@
 import { act, fireEvent } from "@testing-library/react-native";
-import { Alert } from "react-native";
+import { Alert, AppState } from "react-native";
 import { router } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
 
@@ -84,6 +84,45 @@ it("cede el turno al acabar el tiempo", () => {
 
   expect(screen.getByText("Ana acertó 1 palabra en su turno.")).toBeTruthy();
   expect(screen.getByText("Carla")).toBeTruthy();
+});
+
+it("la pausa oculta la palabra y detiene el tiempo", () => {
+  createMatch();
+  submitAllWords();
+  press("Listo");
+  startTurn();
+  wait(5000);
+
+  fireEvent.press(screen.getByLabelText("Pausar"));
+  expect(screen.queryByText(/^palabra \d+$/)).toBeNull();
+  expect(screen.queryByText("Correcto")).toBeNull();
+  wait(120000);
+  expect(screen.getByText("25s")).toBeTruthy();
+
+  press("Continuar");
+  expect(screen.getByText(/^palabra \d+$/)).toBeTruthy();
+  wait(25100);
+  expect(screen.getByText("Ana acertó 0 palabras en su turno.")).toBeTruthy();
+});
+
+it("se pausa sola al dejar la aplicación o al intentar salir", () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const listen = jest.spyOn(AppState, "addEventListener");
+  createMatch();
+  submitAllWords();
+  press("Listo");
+  startTurn();
+
+  const onChange = listen.mock.calls.filter(([type]) => type === "change");
+  act(() => onChange[onChange.length - 1][1]("background"));
+  expect(screen.getByText("En pausa")).toBeTruthy();
+
+  press("Continuar");
+  act(() => router.back());
+  expect(alert).toHaveBeenCalled();
+  expect(screen.getByText("En pausa")).toBeTruthy();
+  alert.mockRestore();
+  listen.mockRestore();
 });
 
 it("no acepta una palabra que ya escribió otro jugador", () => {
