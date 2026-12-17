@@ -27,12 +27,8 @@ import {
   MIN_PLAYERS_PER_TEAM,
   MIN_TEAMS,
 } from "../src/game/teams";
+import { formatRules } from "../src/game/settings";
 import { useMatch } from "../src/state/MatchContext";
-
-const formatSkips = (value: number | null) =>
-  value === null
-    ? "pases ilimitados"
-    : `${value} pase${value === 1 ? "" : "s"}`;
 
 const animateNextLayout = () =>
   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -40,8 +36,15 @@ const animateNextLayout = () =>
 export default function TeamsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setup, addPlayer, removePlayer, addTeam, removeTeam, shuffleTeams } =
-    useMatch();
+  const {
+    setup,
+    addPlayer,
+    removePlayer,
+    addTeam,
+    removeTeam,
+    shuffleTeams,
+    clearPlayers,
+  } = useMatch();
   const { players, teamIds, settings } = setup;
 
   const [draftNames, setDraftNames] = useState<Record<number, string>>({});
@@ -118,6 +121,23 @@ export default function TeamsScreen() {
     animateNextLayout();
     removePlayer(playerId);
   };
+
+  const confirmClearPlayers = () =>
+    Alert.alert(
+      "Borrar jugadores",
+      "Se borrarán los nombres, los equipos y la partida a medias que haya en este dispositivo.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Borrar",
+          style: "destructive",
+          onPress: () => {
+            animateNextLayout();
+            clearPlayers();
+          },
+        },
+      ],
+    );
 
   const startMatch = () => {
     const incompleteTeams = getTeamsWithFewPlayers(players, teamIds);
@@ -248,14 +268,19 @@ export default function TeamsScreen() {
             <Text style={styles.teamActionText}>Equipos al azar</Text>
           </TouchableOpacity>
         </View>
+
+        {players.length > 0 && (
+          <TouchableOpacity
+            style={styles.clearPlayers}
+            onPress={confirmClearPlayers}
+          >
+            <Text style={styles.clearPlayersText}>Borrar jugadores</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Text style={styles.footerText}>
-          {settings.timePerTurn}s · {settings.wordsPerPlayer} palabras ·{" "}
-          {formatSkips(settings.skipsPerTurn)} ·{" "}
-          {settings.rounds.filter(Boolean).length} rondas
-        </Text>
+        <Text style={styles.footerText}>{formatRules(settings)}</Text>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>
           <Button
             title="Comenzar partida"
@@ -405,6 +430,15 @@ const styles = StyleSheet.create({
   },
   playerChipText: {
     color: "#0f172a",
+    fontWeight: "700",
+  },
+  clearPlayers: {
+    alignSelf: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  clearPlayersText: {
+    color: "#be123c",
     fontWeight: "700",
   },
   teamActions: {

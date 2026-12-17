@@ -3,7 +3,6 @@ import {
   Alert,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -13,11 +12,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
   GradientScreen,
+  ModeOption,
   OptionGroup,
   ScreenHeader,
+  SwitchRow,
 } from "../src/components";
 import { ROUNDS } from "../src/game/rounds";
 import {
+  findGameMode,
+  formatRules,
+  GAME_MODES,
   SKIP_OPTIONS,
   TIME_OPTIONS,
   WORDS_OPTIONS,
@@ -33,6 +37,8 @@ export default function ConfigScreen() {
   const insets = useSafeAreaInsets();
   const { setup, saveSettings } = useMatch();
   const [settings, setSettings] = useState(setup.settings);
+  const [isCustom, setIsCustom] = useState(!findGameMode(setup.settings));
+  const selectedMode = isCustom ? undefined : findGameMode(settings);
 
   const update = (changes: Partial<MatchSettings>) =>
     setSettings((previous) => ({ ...previous, ...changes }));
@@ -56,103 +62,103 @@ export default function ConfigScreen() {
 
   return (
     <GradientScreen>
-      <ScreenHeader title="Configurar partida" subtitle="Ajustes rápidos" />
+      <ScreenHeader
+        title="Configurar partida"
+        subtitle="Elige un modo o ajústalo a tu gusto"
+      />
 
-      <ScrollView style={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Tiempo por turno</Text>
-          <OptionGroup
-            options={TIME_OPTIONS}
-            value={settings.timePerTurn}
-            onChange={(timePerTurn) => update({ timePerTurn })}
-            formatOption={(value) => `${value}s`}
-          />
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Palabras por jugador</Text>
-          <OptionGroup
-            options={WORDS_OPTIONS}
-            value={settings.wordsPerPlayer}
-            onChange={(wordsPerPlayer) => update({ wordsPerPlayer })}
-          />
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Pases por turno</Text>
-          <OptionGroup
-            options={SKIP_OPTIONS}
-            value={settings.skipsPerTurn}
-            onChange={(skipsPerTurn) => update({ skipsPerTurn })}
-            formatOption={formatSkips}
-          />
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Rondas activas</Text>
-          {ROUNDS.map(({ id, name }, index) => (
-            <View key={id} style={styles.switchRow}>
-              <Text style={styles.switchLabel}>
-                Ronda {id}: {name}
-              </Text>
-              <Switch
-                value={settings.rounds[index]}
-                onValueChange={() => toggleRound(index)}
-              />
-            </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.modes} accessibilityRole="radiogroup">
+          {GAME_MODES.map((mode) => (
+            <ModeOption
+              key={mode.id}
+              title={mode.name}
+              detail={formatRules(mode.rules)}
+              selected={selectedMode === mode}
+              onPress={() => {
+                setIsCustom(false);
+                update(mode.rules);
+              }}
+            />
           ))}
+          <ModeOption
+            title="Personalizada"
+            detail={isCustom ? formatRules(settings) : "Elige cada ajuste"}
+            selected={isCustom}
+            onPress={() => setIsCustom(true)}
+          />
         </View>
 
+        {isCustom && (
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Tiempo por turno</Text>
+            <OptionGroup
+              options={TIME_OPTIONS}
+              value={settings.timePerTurn}
+              onChange={(timePerTurn) => update({ timePerTurn })}
+              formatOption={(value) => `${value}s`}
+            />
+            <Text style={styles.sectionTitle}>Palabras por jugador</Text>
+            <OptionGroup
+              options={WORDS_OPTIONS}
+              value={settings.wordsPerPlayer}
+              onChange={(wordsPerPlayer) => update({ wordsPerPlayer })}
+            />
+            <Text style={styles.sectionTitle}>Pases por turno</Text>
+            <OptionGroup
+              options={SKIP_OPTIONS}
+              value={settings.skipsPerTurn}
+              onChange={(skipsPerTurn) => update({ skipsPerTurn })}
+              formatOption={formatSkips}
+            />
+            <Text style={styles.sectionTitle}>Rondas</Text>
+            <View>
+              {ROUNDS.map(({ id, name }, index) => (
+                <SwitchRow
+                  key={id}
+                  label={`${id}. ${name}`}
+                  value={settings.rounds[index]}
+                  onChange={() => toggleRound(index)}
+                />
+              ))}
+            </View>
+          </View>
+        )}
+
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Privacidad</Text>
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>
-              Mostrar estadísticas individuales
-            </Text>
-            <Switch
+          <Text style={styles.sectionTitle}>Preferencias</Text>
+          <View>
+            <SwitchRow
+              label="Sonido"
+              value={settings.sound}
+              onChange={(sound) => update({ sound })}
+            />
+            <SwitchRow
+              label="Vibración"
+              value={settings.vibration}
+              onChange={(vibration) => update({ vibration })}
+            />
+            <SwitchRow
+              label="Estadísticas individuales"
               value={settings.showIndividualStats}
-              onValueChange={(showIndividualStats) =>
+              onChange={(showIndividualStats) =>
                 update({ showIndividualStats })
               }
             />
           </View>
-          <TouchableOpacity
-            style={styles.privacyLink}
-            onPress={() => router.push("/privacy")}
-            accessibilityRole="link"
-          >
-            <Text style={styles.privacyLinkText}>Política de privacidad</Text>
-          </TouchableOpacity>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Resumen</Text>
-          <Text style={styles.summaryText}>
-            Rondas activas: {settings.rounds.filter(Boolean).length}
-          </Text>
-          <Text style={styles.summaryText}>
-            Tiempo por turno: {settings.timePerTurn}s
-          </Text>
-          <Text style={styles.summaryText}>
-            Palabras por jugador: {settings.wordsPerPlayer}
-          </Text>
-          <Text style={styles.summaryText}>
-            Pases por turno: {formatSkips(settings.skipsPerTurn)}
-          </Text>
-          <Text style={styles.summaryText}>
-            Estadísticas individuales:{" "}
-            {settings.showIndividualStats ? "Visibles" : "Ocultas"}
-          </Text>
-        </View>
+        <TouchableOpacity
+          style={styles.privacyLink}
+          onPress={() => router.push("/privacy")}
+          accessibilityRole="link"
+        >
+          <Text style={styles.privacyLinkText}>Política de privacidad</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Button
-          title="Guardar y volver"
-          onPress={saveConfig}
-          variant="primary"
-          size="large"
-        />
+        <Button title="Guardar y volver" onPress={saveConfig} size="large" />
       </View>
     </GradientScreen>
   );
@@ -160,50 +166,34 @@ export default function ConfigScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    flex: 1,
-    paddingHorizontal: 16,
+    padding: 16,
+    gap: 16,
+  },
+  modes: {
+    gap: 10,
   },
   card: {
-    backgroundColor: "rgba(255,255,255,0.86)",
-    borderRadius: 12,
-    padding: 14,
-    marginTop: 14,
-    borderWidth: 1,
-    borderColor: "#fed7aa",
+    borderRadius: 16,
+    padding: 16,
+    gap: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.86)",
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
     color: "#111827",
-    marginBottom: 12,
-  },
-  switchRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  switchLabel: {
-    color: "#374151",
-    fontWeight: "600",
+    fontSize: 17,
+    fontWeight: "800",
   },
   privacyLink: {
-    paddingVertical: 10,
+    alignSelf: "center",
+    padding: 10,
   },
   privacyLinkText: {
     color: "#1d4ed8",
     fontWeight: "600",
     textDecorationLine: "underline",
   },
-  summaryText: {
-    color: "#374151",
-    marginBottom: 6,
-    fontWeight: "600",
-  },
   footer: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#fed7aa",
-    backgroundColor: "rgba(255,255,255,0.9)",
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
 });

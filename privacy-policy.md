@@ -1,6 +1,6 @@
 # Política de Privacidad - QueRule
 
-**Última actualización:** 16 de diciembre de 2026
+**Última actualización:** 17 de diciembre de 2026
 
 ## 1. Resumen
 
@@ -8,7 +8,7 @@ QueRule es un juego que funciona por completo en tu dispositivo. No tiene cuenta
 
 ## 2. Datos de la partida
 
-Los nombres de jugadores y equipos, las palabras y las puntuaciones que introduces se usan solo para jugar. Se mantienen temporalmente en la memoria del dispositivo: la aplicación no los guarda de forma permanente ni los envía a ningún servidor.
+Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Si dejas una partida a medias, también se guardan sus palabras y puntuaciones para que puedas continuarla, y se borran al terminarla o al sustituirla por otra. Puedes borrar los nombres, los equipos y la partida a medias con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación.
 
 ## 3. Permisos
 

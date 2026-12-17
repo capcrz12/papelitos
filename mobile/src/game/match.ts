@@ -10,11 +10,12 @@ import type {
 } from "./types";
 
 export type MatchPhase =
-  "roundIntro" | "ready" | "countdown" | "turn" | "finished";
+  "roundIntro" | "ready" | "countdown" | "turn" | "roundEnd" | "finished";
 
-export type MatchSummary =
-  | { type: "turn"; playerName: string; guessed: number }
-  | { type: "round"; roundId: number; winnerTeamId: number | null };
+export interface TurnSummary {
+  playerName: string;
+  guessed: number;
+}
 
 export interface MatchState {
   setup: MatchSetup;
@@ -36,7 +37,8 @@ export interface MatchState {
   roundWins: TeamScores;
   playerScores: PlayerScores;
   roundPlayerScores: Record<number, PlayerScores>;
-  summary: MatchSummary | null;
+  /** Resultado del turno anterior, si lo hubo en esta ronda. */
+  summary: TurnSummary | null;
   /** Semilla del próximo barajado. Mantiene puro el reducer. */
   seed: number;
 }
@@ -48,6 +50,7 @@ export type MatchAction =
   | { type: "correct" }
   | { type: "skip" }
   | { type: "timeout" }
+  | { type: "nextRound" }
   | { type: "pause" }
   | { type: "resume" };
 
@@ -117,19 +120,11 @@ export const getMatchResult = (state: MatchState): MatchResult => ({
   enabledRounds: state.enabledRounds,
 });
 
-export const formatSummary = (summary: MatchSummary): string => {
-  if (summary.type === "turn") {
-    const plural = summary.guessed === 1 ? "" : "s";
-    return `${summary.playerName} acertó ${summary.guessed} palabra${plural} en su turno.`;
-  }
-
-  return summary.winnerTeamId === null
-    ? `Fin de ronda ${summary.roundId}. Empate.`
-    : `Fin de ronda ${summary.roundId}. Gana ${getTeam(summary.winnerTeamId).name}.`;
-};
+export const formatSummary = ({ playerName, guessed }: TurnSummary): string =>
+  `${playerName} acertó ${guessed} palabra${guessed === 1 ? "" : "s"} en su turno.`;
 
 /** Equipo con más aciertos en la ronda, o `null` si hay empate. */
-const getRoundWinner = (roundScores: TeamScores): number | null => {
+export const getRoundWinner = (roundScores: TeamScores): number | null => {
   const best = Math.max(...Object.values(roundScores));
   const winners = Object.keys(roundScores)
     .map(Number)
@@ -152,31 +147,25 @@ const passTurn = (state: MatchState): MatchState => {
 
 const completeRound = (state: MatchState): MatchState => {
   const winnerTeamId = getRoundWinner(state.roundScores);
-  const finished: MatchState = {
+  const isLastRound = state.roundIndex >= state.enabledRounds.length - 1;
+  return {
     ...state,
+    phase: isLastRound ? "finished" : "roundEnd",
+    summary: null,
     roundWins:
       winnerTeamId === null
         ? state.roundWins
         : increment(state.roundWins, winnerTeamId),
-    summary: {
-      type: "round",
-      roundId: getCurrentRoundId(state),
-      winnerTeamId,
-    },
-  };
-
-  if (state.roundIndex >= state.enabledRounds.length - 1) {
-    return { ...finished, phase: "finished" };
-  }
-
-  return {
-    ...passTurn(finished),
-    phase: "roundIntro",
-    roundIndex: state.roundIndex + 1,
-    roundScores: zeroScores(state.setup.teamIds),
-    ...shuffleWords(state.words, state.seed),
   };
 };
+
+const startNextRound = (state: MatchState): MatchState => ({
+  ...passTurn(state),
+  phase: "roundIntro",
+  roundIndex: state.roundIndex + 1,
+  roundScores: zeroScores(state.setup.teamIds),
+  ...shuffleWords(state.words, state.seed),
+});
 
 const scoreWord = (state: MatchState): MatchState => {
   const player = getCurrentPlayer(state);
@@ -212,7 +201,6 @@ const endTurn = (state: MatchState): MatchState => ({
   ...passTurn(state),
   phase: "ready",
   summary: {
-    type: "turn",
     playerName: getCurrentPlayer(state)?.name ?? "",
     guessed: state.guessedThisTurn,
   },
@@ -242,6 +230,8 @@ export const matchReducer = (
       return canSkip(state) ? skipWord(state) : state;
     case "timeout":
       return isPlaying(state) ? endTurn(state) : state;
+    case "nextRound":
+      return state.phase === "roundEnd" ? startNextRound(state) : state;
     case "pause":
       // En la cuenta atrás aún no ha empezado el turno: basta con cancelarla.
       if (state.phase === "countdown") return { ...state, phase: "ready" };

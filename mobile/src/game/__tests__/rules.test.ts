@@ -1,5 +1,6 @@
 import { seededRandom, shuffle } from "../random";
-import { getWinners, sortByScore } from "../results";
+import { getRanking, getWinners, sortByScore } from "../results";
+import { DEFAULT_SETTINGS, findGameMode, formatRules } from "../settings";
 import { getEnabledRounds } from "../rounds";
 import {
   addNextTeam,
@@ -71,6 +72,27 @@ describe("equipos al azar", () => {
   });
 });
 
+describe("modos de juego", () => {
+  it("reconoce un modo por sus reglas, sin mirar las preferencias", () => {
+    expect(findGameMode({ ...DEFAULT_SETTINGS })?.name).toBe("Clásica");
+    const custom = { ...DEFAULT_SETTINGS, timePerTurn: 45 };
+    expect(findGameMode(custom)).toBeUndefined();
+  });
+
+  it("resume las reglas", () => {
+    expect(formatRules(DEFAULT_SETTINGS)).toBe(
+      "30s · 3 palabras · 1 pase · 4 rondas",
+    );
+    expect(
+      formatRules({
+        ...DEFAULT_SETTINGS,
+        skipsPerTurn: null,
+        rounds: [true, false, false, false],
+      }),
+    ).toBe("30s · 3 palabras · pases ilimitados · 1 ronda");
+  });
+});
+
 describe("rondas", () => {
   it("siempre deja al menos una ronda", () => {
     expect(getEnabledRounds([false, false, false, false])).toEqual([1]);
@@ -103,6 +125,23 @@ describe("resultado", () => {
         [1, 2],
       ).teamIds,
     ).toEqual([1, 2]);
+  });
+
+  it("clasifica por rondas y aciertos, y comparte puesto en los empates", () => {
+    expect(
+      getRanking(
+        {
+          roundWins: { 1: 1, 2: 2, 3: 1, 4: 0 },
+          teamScores: { 1: 5, 2: 3, 3: 5, 4: 9 },
+        },
+        [1, 2, 3, 4],
+      ),
+    ).toEqual([
+      { teamId: 2, position: 1 },
+      { teamId: 1, position: 2 },
+      { teamId: 3, position: 2 },
+      { teamId: 4, position: 4 },
+    ]);
   });
 
   it("ordena a los jugadores por aciertos", () => {

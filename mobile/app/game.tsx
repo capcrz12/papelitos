@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useReducer } from "react";
+import React, { useCallback, useEffect, useReducer, useRef } from "react";
 import { AppState, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
@@ -6,21 +6,29 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen } from "../src/components";
 import { ActiveTurn } from "../src/components/game/ActiveTurn";
 import { Countdown } from "../src/components/game/Countdown";
+import { RoundEnd } from "../src/components/game/RoundEnd";
 import { RoundIntro } from "../src/components/game/RoundIntro";
 import { TurnLobby } from "../src/components/game/TurnLobby";
 import {
   canSkip,
   createMatch,
+  getCurrentPlayer,
   getCurrentRoundId,
   getMatchResult,
+  getRoundWinner,
   matchReducer,
 } from "../src/game/match";
 import { createSeed } from "../src/game/random";
+import { getTeam } from "../src/game/teams";
+import { vibrate } from "../src/hooks/haptics";
 import { useConfirmExit } from "../src/hooks/useConfirmExit";
 import { useSoundEffects } from "../src/hooks/useSoundEffects";
+import { useTapGuard } from "../src/hooks/useTapGuard";
 import { useMatch } from "../src/state/MatchContext";
+import { clearMatch, saveMatch } from "../src/state/matchStorage";
 
 const COUNTDOWN_SECONDS = 3;
+const DOUBLE_TAP_MS = 350;
 
 export default function GameScreen() {
   const { setup, words } = useMatch();
@@ -46,14 +54,21 @@ export default function GameScreen() {
 }
 
 function Match() {
-  const { setup, words, setResult } = useMatch();
+  const { setup, words, resumedMatch, setResult } = useMatch();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const sounds = useSoundEffects();
+  const sounds = useSoundEffects(setup.settings.sound);
+  const haptics = setup.settings.vibration ? vibrate : null;
+  const acceptTap = useTapGuard(DOUBLE_TAP_MS);
   useKeepAwake();
-  const [match, dispatch] = useReducer(matchReducer, null, () =>
-    createMatch({ setup, words, seed: createSeed() }),
+  const [match, dispatch] = useReducer(
+    matchReducer,
+    null,
+    () =>
+      resumedMatch?.match ?? createMatch({ setup, words, seed: createSeed() }),
   );
+  const { timePerTurn } = setup.settings;
+  const turnTimeLeftRef = useRef(resumedMatch?.turnTimeLeft ?? timePerTurn);
 
   const { phase } = match;
   const pause = useCallback(() => {
@@ -78,20 +93,31 @@ function Match() {
   const allowExit = useConfirmExit({
     enabled: true,
     title: "Salir de la partida",
-    message: "La partida actual se perderá. ¿Quieres salir de todos modos?",
+    message: "Queda guardada: podrás continuarla desde la portada.",
     cancelLabel: "Seguir jugando",
     onAttempt: pause,
   });
 
   useEffect(() => {
-    if (match.phase !== "finished") return;
+    if (match.phase !== "finished") {
+      void saveMatch({ match, turnTimeLeft: turnTimeLeftRef.current });
+      return;
+    }
 
+    void clearMatch();
     setResult(getMatchResult(match));
     allowExit();
     router.replace("/final-results");
   }, [match, setResult, allowExit, router]);
 
-  const startTurn = useCallback(() => dispatch({ type: "startTurn" }), []);
+  const startTurn = useCallback(() => {
+    turnTimeLeftRef.current = timePerTurn;
+    dispatch({ type: "startTurn" });
+  }, [timePerTurn]);
+
+  const rememberTimeLeft = useCallback((timeLeft: number) => {
+    turnTimeLeftRef.current = timeLeft;
+  }, []);
 
   const prepareTurn = () => {
     void sounds.play("start");
@@ -99,21 +125,34 @@ function Match() {
   };
 
   const markCorrect = () => {
+    if (!acceptTap()) return;
     const isLastWord = match.queue.length === 1;
     if (isLastWord) sounds.stopAll();
     void sounds.play("success");
+    haptics?.correct();
     dispatch({ type: "correct" });
   };
 
   const skip = () => {
+    if (!acceptTap()) return;
     void sounds.play("skip");
+    haptics?.skip();
     dispatch({ type: "skip" });
   };
 
   const handleTimeout = () => {
     sounds.stopAll();
     void sounds.play("ends");
+    haptics?.timeout();
     dispatch({ type: "timeout" });
+  };
+
+  /** El fondo toma el color de quien juega o de quien ha ganado la ronda. */
+  const getBackgroundTeam = () => {
+    if (phase === "turn") return getTeam(match.currentTeamId);
+    if (phase !== "roundEnd") return null;
+    const winnerId = getRoundWinner(match.roundScores);
+    return winnerId === null ? null : getTeam(winnerId);
   };
 
   const renderPhase = () => {
@@ -139,8 +178,11 @@ function Match() {
         return (
           <ActiveTurn
             word={match.queue[0]}
+            playerName={getCurrentPlayer(match)?.name ?? ""}
+            team={getTeam(match.currentTeamId)}
             roundScore={match.roundScores[match.currentTeamId]}
-            seconds={setup.settings.timePerTurn}
+            seconds={timePerTurn}
+            initialTimeLeft={turnTimeLeftRef.current}
             skipsLeft={match.skipsLeft}
             skipDisabled={!canSkip(match)}
             paused={match.paused}
@@ -150,6 +192,14 @@ function Match() {
             onSkip={skip}
             onUrgent={() => void sounds.play("clock")}
             onTimeout={handleTimeout}
+            onTick={rememberTimeLeft}
+          />
+        );
+      case "roundEnd":
+        return (
+          <RoundEnd
+            match={match}
+            onNext={() => dispatch({ type: "nextRound" })}
           />
         );
       case "finished":
@@ -159,6 +209,7 @@ function Match() {
 
   return (
     <GradientScreen
+      team={getBackgroundTeam()}
       style={[
         styles.container,
         { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 },

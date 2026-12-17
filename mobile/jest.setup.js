@@ -16,3 +16,18 @@ jest.mock("expo-audio", () => ({
 
 // Los iconos cargan su fuente de forma asíncrona.
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+);
+
+jest.mock("expo-haptics", () => ({
+  ...jest.requireActual("expo-haptics"),
+  impactAsync: jest.fn(async () => {}),
+  notificationAsync: jest.fn(async () => {}),
+}));
+
+// El confeti es decorativo y depende del hilo nativo de animaciones.
+jest.mock("./src/components/results/Confetti", () => ({
+  Confetti: () => null,
+}));
