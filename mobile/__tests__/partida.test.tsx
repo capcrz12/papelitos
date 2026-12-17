@@ -87,8 +87,9 @@ it("juega una partida completa hasta el resultado", async () => {
   expect(getPathname()).toBe("/final-results");
   expect(screen.getByText("Empate")).toBeTruthy();
 
-  press("Nueva partida");
-  expect(getPathname()).toBe("/teams");
+  press("Revancha");
+  expect(getPathname()).toBe("/word-submission");
+  expect(screen.getByText("Jugador 1 de 4")).toBeTruthy();
   expect(screen.getByText("Ana")).toBeTruthy();
 });
 

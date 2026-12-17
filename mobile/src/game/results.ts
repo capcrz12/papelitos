@@ -30,3 +30,24 @@ export const sortByScore = (
   scores: PlayerScores,
 ): Player[] =>
   [...players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+
+export interface RankedTeam {
+  teamId: number;
+  /** Los equipos empatados comparten puesto: 1, 1, 3. */
+  position: number;
+}
+
+/** Clasificación por rondas ganadas y, a igualdad, por aciertos. */
+export const getRanking = (
+  { roundWins, teamScores }: Pick<MatchResult, "roundWins" | "teamScores">,
+  teamIds: number[],
+): RankedTeam[] => {
+  const compare = (a: number, b: number) =>
+    (roundWins[b] ?? 0) - (roundWins[a] ?? 0) ||
+    (teamScores[b] ?? 0) - (teamScores[a] ?? 0);
+
+  return [...teamIds].sort(compare).map((teamId, _, sorted) => ({
+    teamId,
+    position: sorted.findIndex((other) => compare(other, teamId) === 0) + 1,
+  }));
+};

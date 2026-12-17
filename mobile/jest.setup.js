@@ -26,3 +26,8 @@ jest.mock("expo-haptics", () => ({
   impactAsync: jest.fn(async () => {}),
   notificationAsync: jest.fn(async () => {}),
 }));
+
+// El confeti es decorativo y depende del hilo nativo de animaciones.
+jest.mock("./src/components/results/Confetti", () => ({
+  Confetti: () => null,
+}));
