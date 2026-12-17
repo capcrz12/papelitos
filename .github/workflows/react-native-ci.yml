@@ -3,8 +3,8 @@ name: React Native CI
 on:
   push:
     branches: [ main, master, develop ]
+  # Sin filtro de ramas: los PR encadenados apuntan a otra rama, no a master.
   pull_request:
-    branches: [ main, master, develop ]
 
 jobs:
   test:
@@ -16,7 +16,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v3
       with:
-        node-version: '18'
+        node-version: '20'
         cache: 'npm'
         cache-dependency-path: mobile/package-lock.json
     
