@@ -77,6 +77,11 @@ it("juega una partida completa hasta el resultado", async () => {
       press("Correcto");
       wait(400);
     }
+    if (round < 4) {
+      const winner = round % 2 === 1 ? "Azul" : "Rojo";
+      expect(screen.getByText(`Gana ${winner}`)).toBeTruthy();
+      press("Siguiente ronda");
+    }
   }
 
   expect(getPathname()).toBe("/final-results");

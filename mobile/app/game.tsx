@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen } from "../src/components";
 import { ActiveTurn } from "../src/components/game/ActiveTurn";
 import { Countdown } from "../src/components/game/Countdown";
+import { RoundEnd } from "../src/components/game/RoundEnd";
 import { RoundIntro } from "../src/components/game/RoundIntro";
 import { TurnLobby } from "../src/components/game/TurnLobby";
 import {
@@ -14,6 +15,7 @@ import {
   getCurrentPlayer,
   getCurrentRoundId,
   getMatchResult,
+  getRoundWinner,
   matchReducer,
 } from "../src/game/match";
 import { createSeed } from "../src/game/random";
@@ -127,6 +129,14 @@ function Match() {
     dispatch({ type: "timeout" });
   };
 
+  /** El fondo toma el color de quien juega o de quien ha ganado la ronda. */
+  const getBackgroundTeam = () => {
+    if (phase === "turn") return getTeam(match.currentTeamId);
+    if (phase !== "roundEnd") return null;
+    const winnerId = getRoundWinner(match.roundScores);
+    return winnerId === null ? null : getTeam(winnerId);
+  };
+
   const renderPhase = () => {
     switch (match.phase) {
       case "roundIntro":
@@ -165,6 +175,13 @@ function Match() {
             onTimeout={handleTimeout}
           />
         );
+      case "roundEnd":
+        return (
+          <RoundEnd
+            match={match}
+            onNext={() => dispatch({ type: "nextRound" })}
+          />
+        );
       case "finished":
         return null;
     }
@@ -172,7 +189,7 @@ function Match() {
 
   return (
     <GradientScreen
-      team={phase === "turn" ? getTeam(match.currentTeamId) : null}
+      team={getBackgroundTeam()}
       style={[
         styles.container,
         { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 },
