@@ -16,7 +16,7 @@ QueRule es una app movil para jugar por equipos pasando el mismo telefono entre 
 
 ## Requisitos
 
-- Node.js 18 o superior
+- Node.js 20.19 o superior
 - npm
 - Expo Go (opcional para probar en telefono)
 
