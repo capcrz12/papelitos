@@ -68,7 +68,7 @@ export default function TeamsScreen() {
   const handleAddTeam = () => {
     if (teamIds.length >= MAX_TEAMS) {
       Alert.alert(
-        "Limite alcanzado",
+        "Límite alcanzado",
         `Puedes jugar con hasta ${MAX_TEAMS} equipos.`,
       );
       return;
@@ -139,7 +139,11 @@ export default function TeamsScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         {teamIds.map((teamId) => {
           const team = getTeam(teamId);
           const teamPlayers = getTeamPlayers(players, teamId);
@@ -160,7 +164,8 @@ export default function TeamsScreen() {
                   <View style={styles.teamTitleWrap}>
                     <Text style={styles.teamTitle}>{team.name}</Text>
                     <Text style={styles.teamMeta}>
-                      {teamPlayers.length} jugadores
+                      {teamPlayers.length}{" "}
+                      {teamPlayers.length === 1 ? "jugador" : "jugadores"}
                     </Text>
                   </View>
                 </View>

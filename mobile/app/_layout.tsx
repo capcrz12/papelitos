@@ -15,11 +15,11 @@ export default function RootLayout() {
             <Stack.Screen name="privacy" options={{ title: "Privacidad" }} />
             <Stack.Screen
               name="word-submission"
-              options={{ title: "Palabras", headerBackVisible: false }}
+              options={{ title: "Palabras", gestureEnabled: false }}
             />
             <Stack.Screen
               name="game"
-              options={{ title: "Jugando", headerShown: false }}
+              options={{ title: "Jugando", gestureEnabled: false }}
             />
             <Stack.Screen
               name="final-results"

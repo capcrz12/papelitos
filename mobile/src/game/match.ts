@@ -95,8 +95,11 @@ export const getCurrentPlayer = (state: MatchState): Player | undefined => {
   return players[state.turnsPlayed[state.currentTeamId] % players.length];
 };
 
+/** Con una sola palabra no hay otra a la que pasar, así que no se gasta pase. */
 export const canSkip = (state: MatchState): boolean =>
-  state.phase === "turn" && (state.skipsLeft === null || state.skipsLeft > 0);
+  state.phase === "turn" &&
+  state.queue.length > 1 &&
+  (state.skipsLeft === null || state.skipsLeft > 0);
 
 export const getMatchResult = (state: MatchState): MatchResult => ({
   teamScores: state.teamScores,

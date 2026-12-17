@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontWeight: typography.weights.bold,
+    textAlign: "center",
     color: colors.white,
   },
   text_small: {

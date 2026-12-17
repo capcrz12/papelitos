@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const STEPS = [
   {
     title: "Crea equipos",
-    text: "Reparte los jugadores en dos equipos para enfrentarse.",
+    text: "Reparte los jugadores en equipos, de dos a cinco, para enfrentarse.",
   },
   {
     title: "Configura la partida",

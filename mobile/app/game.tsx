@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useReducer } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
+import { useKeepAwake } from "expo-keep-awake";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen } from "../src/components";
 import { ActiveTurn } from "../src/components/game/ActiveTurn";
@@ -49,12 +50,14 @@ function Match() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const sounds = useSoundEffects();
+  useKeepAwake();
   const [match, dispatch] = useReducer(matchReducer, null, () =>
     createMatch({ setup, words, seed: createSeed() }),
   );
   const allowExit = useConfirmExit({
+    enabled: true,
     title: "Salir de la partida",
-    message: "La partida actual se perdera. Quieres salir de todos modos?",
+    message: "La partida actual se perderá. ¿Quieres salir de todos modos?",
     cancelLabel: "Seguir jugando",
   });
 

@@ -81,6 +81,12 @@ describe("turno", () => {
     expect(match.skipsLeft).toBeNull();
   });
 
+  it("no gasta el pase si solo queda una palabra", () => {
+    const match = beginTurn(newMatch(["sol"]));
+    expect(run(match, "skip")).toBe(match);
+    expect(match.skipsLeft).toBe(1);
+  });
+
   it("al acabar el tiempo cede el turno y recupera los pases", () => {
     const match = run(beginTurn(newMatch()), "skip", "correct", "timeout");
     expect(match.phase).toBe("ready");

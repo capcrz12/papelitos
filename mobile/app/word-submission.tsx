@@ -18,6 +18,8 @@ import {
   ScreenHeader,
 } from "../src/components";
 import { getTeam } from "../src/game/teams";
+import { findRepeatedWord, MAX_WORD_LENGTH } from "../src/game/words";
+import { useConfirmExit } from "../src/hooks/useConfirmExit";
 import { useMatch } from "../src/state/MatchContext";
 
 export default function WordSubmissionScreen() {
@@ -39,6 +41,14 @@ export default function WordSubmissionScreen() {
   const currentPlayer = players[currentPlayerIndex];
   const isLastPlayer = currentPlayerIndex === players.length - 1;
 
+  const allowExit = useConfirmExit({
+    enabled:
+      allWords.length > 0 || currentWords.some((word) => word.trim() !== ""),
+    title: "Salir de la carga de palabras",
+    message: "Se perderán las palabras escritas. ¿Quieres salir?",
+    cancelLabel: "Seguir escribiendo",
+  });
+
   const submitCurrentPlayerWords = () => {
     const cleaned = currentWords.map((word) => word.trim()).filter(Boolean);
 
@@ -50,12 +60,22 @@ export default function WordSubmissionScreen() {
       return;
     }
 
+    const repeated = findRepeatedWord(cleaned, allWords);
+    if (repeated) {
+      Alert.alert(
+        "Palabra repetida",
+        `"${repeated}" ya está en la partida. Escribe otra.`,
+      );
+      return;
+    }
+
     const nextAllWords = [...allWords, ...cleaned];
 
     if (isLastPlayer) {
       setIsPreparingGame(true);
       setTimeout(() => {
         setWords(nextAllWords);
+        allowExit();
         router.replace("/game");
       }, 700);
       return;
@@ -130,6 +150,7 @@ export default function WordSubmissionScreen() {
             <ScrollView
               style={styles.form}
               contentContainerStyle={styles.formContent}
+              keyboardShouldPersistTaps="handled"
             >
               {currentWords.map((word, index) => (
                 <MotiView
@@ -149,6 +170,7 @@ export default function WordSubmissionScreen() {
                     onChangeText={(value) => updateWord(index, value)}
                     placeholder={`Escribe palabra ${index + 1}`}
                     autoCorrect={false}
+                    maxLength={MAX_WORD_LENGTH}
                   />
                 </MotiView>
               ))}

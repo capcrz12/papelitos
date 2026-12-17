@@ -1,4 +1,5 @@
 import { act, fireEvent } from "@testing-library/react-native";
+import { Alert } from "react-native";
 import { router } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
 
@@ -83,6 +84,36 @@ it("cede el turno al acabar el tiempo", () => {
 
   expect(screen.getByText("Ana acertó 1 palabra en su turno.")).toBeTruthy();
   expect(screen.getByText("Carla")).toBeTruthy();
+});
+
+it("no acepta una palabra que ya escribió otro jugador", () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  createMatch();
+  writeWords(["sol", "mar", "árbol"]);
+  press("Guardar y siguiente jugador");
+  writeWords(["luna", "Arbol", "río"]);
+  press("Guardar y siguiente jugador");
+
+  expect(alert).toHaveBeenCalledWith(
+    "Palabra repetida",
+    expect.stringContaining("Arbol"),
+  );
+  expect(screen.getByText("Jugador 2 de 4")).toBeTruthy();
+  alert.mockRestore();
+});
+
+it("pide confirmación antes de perder las palabras escritas", () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  createMatch();
+  writeWords(["sol"]);
+  act(() => router.back());
+  expect(getPathname()).toBe("/word-submission");
+
+  const buttons = alert.mock.calls[0][2];
+  act(() => buttons?.find(({ text }) => text === "Salir")?.onPress?.());
+  wait(1000);
+  expect(getPathname()).toBe("/teams");
+  alert.mockRestore();
 });
 
 it("mantiene los ajustes guardados en la pantalla de equipos", () => {
