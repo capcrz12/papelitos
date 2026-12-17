@@ -16,6 +16,8 @@ src/
 - `game/teams.ts` y `game/rounds.ts` son el único sitio donde se definen equipos y rondas.
 - `state/MatchContext.tsx` comparte los datos entre pantallas. Jugadores, equipos y ajustes se guardan en el dispositivo con `setupStorage.ts`, la partida en curso con `matchStorage.ts` y las palabras que se están escribiendo con `wordDraftStorage.ts`. Si cambia lo que se guarda, hay que actualizar la política de privacidad.
 
+- `game/wordBank.ts` contiene las palabras que sugiere la app y `game/suggestions.ts` elige cuál. Las ya jugadas se guardan con `usedWordsStorage.ts`.
+
 ## Comprobaciones
 
 ```bash

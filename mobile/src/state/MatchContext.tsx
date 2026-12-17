@@ -13,6 +13,7 @@ import {
 } from "../game/teams";
 import { clearMatch, type SavedMatch } from "./matchStorage";
 import { loadSetup, saveSetup } from "./setupStorage";
+import { rememberUsedWords } from "./usedWordsStorage";
 import { clearWordDraft } from "./wordDraftStorage";
 import type { MatchResult, MatchSettings, MatchSetup } from "../game/types";
 
@@ -106,6 +107,7 @@ export function MatchProvider({ children }: { children: React.ReactNode }) {
         setSetup((previous) => ({ ...previous, settings })),
       startMatch: (newWords) => {
         void clearWordDraft();
+        void rememberUsedWords(newWords);
         setWords(newWords);
         setResumedMatch(null);
       },

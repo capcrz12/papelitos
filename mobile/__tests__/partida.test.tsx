@@ -5,6 +5,7 @@ import { createAudioPlayer } from "expo-audio";
 import { notificationAsync } from "expo-haptics";
 import { router } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
+import { normalizeWord } from "../src/game/words";
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -240,6 +241,34 @@ it("recupera las palabras si la app se cierra mientras se escriben", async () =>
   await finishStorage();
   expect(await AsyncStorage.getItem("querule.words.v1")).toBeNull();
   alert.mockRestore();
+});
+
+it("sugiere palabras, permite cambiarlas y recuerda las jugadas", async () => {
+  await createMatch();
+  const getWord = (n: number): string =>
+    screen.getByPlaceholderText(`Escribe palabra ${n}`).props.value;
+  const suggest = (n: number) =>
+    fireEvent.press(screen.getByLabelText(`Sugerir palabra ${n}`));
+
+  writeWords(["inventada"]);
+  expect(screen.queryByLabelText("Sugerir palabra 1")).toBeNull();
+  suggest(2);
+  const first = getWord(2);
+  expect(first).not.toBe("");
+  suggest(2);
+  expect(getWord(2)).not.toBe(first);
+  suggest(3);
+  const played = [getWord(2), getWord(3)];
+  press("Guardar y siguiente jugador");
+
+  for (let player = 1; player < 4; player += 1) {
+    writeWords([1, 2, 3].map((n) => `palabra ${player}${n}`));
+    press(player === 3 ? "Empezar partida" : "Guardar y siguiente jugador");
+  }
+  wait(1000);
+  await finishStorage();
+  const used = await AsyncStorage.getItem("querule.usedWords.v1");
+  expect(JSON.parse(used ?? "[]")).toEqual(played.map(normalizeWord));
 });
 
 it("no admite dos jugadores con el mismo nombre", async () => {

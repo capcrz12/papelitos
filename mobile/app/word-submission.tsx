@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { AnimatePresence, MotiView } from "moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -18,10 +19,12 @@ import {
   LoadingOverlay,
   ScreenHeader,
 } from "../src/components";
+import { suggestWord } from "../src/game/suggestions";
 import { getTeam } from "../src/game/teams";
 import { findRepeatedWord, MAX_WORD_LENGTH } from "../src/game/words";
 import { useConfirmExit } from "../src/hooks/useConfirmExit";
 import { useMatch } from "../src/state/MatchContext";
+import { loadUsedWords } from "../src/state/usedWordsStorage";
 import {
   clearWordDraft,
   createEmptyWords,
@@ -46,6 +49,9 @@ export default function WordSubmissionScreen() {
   const [currentWords, setCurrentWords] = useState(() =>
     createEmptyWords(wordsPerPlayer),
   );
+  /** Última sugerencia de cada campo: mientras no se edite, se puede cambiar. */
+  const [suggestions, setSuggestions] = useState<Record<number, string>>({});
+  const [usedWords, setUsedWords] = useState<string[]>([]);
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
   const [isPreparingGame, setIsPreparingGame] = useState(false);
 
@@ -53,6 +59,16 @@ export default function WordSubmissionScreen() {
   const currentPlayerId = currentPlayer?.id;
   const submittedCount = Object.keys(submitted).length;
   const isLastPlayer = submittedCount === players.length - 1;
+
+  useEffect(() => {
+    let isMounted = true;
+    void loadUsedWords().then((words) => {
+      if (isMounted) setUsedWords(words);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Solo hay borrador si la app se cerró mientras se escribían las palabras.
   useEffect(() => {
@@ -141,6 +157,7 @@ export default function WordSubmissionScreen() {
 
     setSubmitted({ ...submitted, [currentPlayer.id]: cleaned });
     setCurrentWords(createEmptyWords(wordsPerPlayer));
+    setSuggestions({});
     setRevealInput(false);
   };
 
@@ -148,6 +165,18 @@ export default function WordSubmissionScreen() {
     setCurrentWords((previous) =>
       previous.map((word, i) => (i === index ? value : word)),
     );
+  };
+
+  const canSuggest = (index: number) =>
+    currentWords[index].trim() === "" ||
+    currentWords[index] === suggestions[index];
+
+  const suggest = (index: number) => {
+    const taken = [...Object.values(submitted).flat(), ...currentWords];
+    const word = suggestWord(taken, usedWords);
+    if (!word) return;
+    setSuggestions((previous) => ({ ...previous, [index]: word }));
+    updateWord(index, word);
   };
 
   if (!currentPlayer) {
@@ -225,7 +254,22 @@ export default function WordSubmissionScreen() {
                     }}
                     style={styles.wordCard}
                   >
-                    <Text style={styles.wordLabel}>Palabra {index + 1}</Text>
+                    <View style={styles.wordHeader}>
+                      <Text style={styles.wordLabel}>Palabra {index + 1}</Text>
+                      {canSuggest(index) && (
+                        <TouchableOpacity
+                          style={styles.suggest}
+                          onPress={() => suggest(index)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Sugerir palabra ${index + 1}`}
+                        >
+                          <Ionicons name="dice" size={20} color="#2563eb" />
+                          <Text style={styles.suggestText}>
+                            {word.trim() === "" ? "Sugerir" : "Otra"}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
                     <Input
                       value={word}
                       onChangeText={(value) => updateWord(index, value)}
@@ -322,8 +366,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#fed7aa",
   },
+  wordHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    minHeight: 44,
+  },
+  suggest: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 8,
+  },
+  suggestText: {
+    color: "#2563eb",
+    fontWeight: "700",
+  },
   wordLabel: {
-    marginBottom: 8,
     color: "#374151",
     fontWeight: "700",
   },

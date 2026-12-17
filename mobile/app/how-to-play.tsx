@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: "Escribid palabras",
-    text: "El móvil pasa de mano en mano y cada jugador escribe las suyas en secreto, de cualquier categoría.",
+    text: "El móvil pasa de mano en mano y cada jugador escribe las suyas en secreto, de cualquier categoría. Si no se os ocurre ninguna, el dado la sugiere.",
   },
   {
     title: "Adivinad por turnos",
