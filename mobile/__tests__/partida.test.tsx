@@ -3,6 +3,8 @@ import { Alert, AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAudioPlayer } from "expo-audio";
 import { notificationAsync } from "expo-haptics";
+import { shareAsync } from "expo-sharing";
+import { captureRef } from "react-native-view-shot";
 import { router } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { normalizeWord } from "../src/game/words";
@@ -99,6 +101,23 @@ it("juega una partida completa hasta el resultado", async () => {
   await finishStorage();
   expect(await AsyncStorage.getItem("querule.match.v1")).toBeNull();
   expect(screen.getByText("Empate")).toBeTruthy();
+
+  press("Compartir resultado");
+  await finishStorage();
+  expect(shareAsync).toHaveBeenCalledWith(
+    "file:///resultado.png",
+    expect.objectContaining({ mimeType: "image/png" }),
+  );
+
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  jest.mocked(captureRef).mockRejectedValueOnce(new Error("sin memoria"));
+  press("Compartir resultado");
+  await finishStorage();
+  expect(alert).toHaveBeenCalledWith(
+    "No se pudo compartir",
+    expect.any(String),
+  );
+  alert.mockRestore();
 
   press("Revancha");
   expect(getPathname()).toBe("/word-submission");

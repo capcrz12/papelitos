@@ -27,6 +27,11 @@ jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(async () => {}),
 }));
 
+jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => {}) }));
+jest.mock("react-native-view-shot", () => ({
+  captureRef: jest.fn(async () => "file:///resultado.png"),
+}));
+
 // El confeti es decorativo y depende del hilo nativo de animaciones.
 jest.mock("./src/components/results/Confetti", () => ({
   Confetti: () => null,

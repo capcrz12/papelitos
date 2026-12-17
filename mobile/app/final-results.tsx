@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen } from "../src/components";
 import { Confetti } from "../src/components/results/Confetti";
 import { Podium } from "../src/components/results/Podium";
+import { ShareResult } from "../src/components/results/ShareResult";
 import { getRanking, getWinners, sortByScore } from "../src/game/results";
 import { getRound } from "../src/game/rounds";
 import {
@@ -69,6 +70,7 @@ export default function FinalResultsScreen() {
 
         <View style={styles.actions}>
           <Button title="Revancha" onPress={startRematch} size="large" />
+          <ShareResult result={result} />
           <Button
             title="Cambiar equipos"
             onPress={() => router.dismissTo("/teams")}
