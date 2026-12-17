@@ -63,6 +63,8 @@ const parseSettings = (value: unknown): MatchSettings => {
         ? rounds
         : DEFAULT_SETTINGS.rounds,
     showIndividualStats: saved.showIndividualStats === true,
+    sound: saved.sound !== false,
+    vibration: saved.vibration !== false,
   };
 };
 

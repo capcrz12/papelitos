@@ -1,5 +1,6 @@
 import { seededRandom, shuffle } from "../random";
 import { getRanking, getWinners, sortByScore } from "../results";
+import { DEFAULT_SETTINGS, findGameMode, formatRules } from "../settings";
 import { getEnabledRounds } from "../rounds";
 import {
   addNextTeam,
@@ -68,6 +69,27 @@ describe("equipos al azar", () => {
       return [1, 2, 3].find((id) => getTeamPlayers(result, id).length === 2);
     });
     expect(new Set(smallest).size).toBe(3);
+  });
+});
+
+describe("modos de juego", () => {
+  it("reconoce un modo por sus reglas, sin mirar las preferencias", () => {
+    expect(findGameMode({ ...DEFAULT_SETTINGS })?.name).toBe("Clásica");
+    const custom = { ...DEFAULT_SETTINGS, timePerTurn: 45 };
+    expect(findGameMode(custom)).toBeUndefined();
+  });
+
+  it("resume las reglas", () => {
+    expect(formatRules(DEFAULT_SETTINGS)).toBe(
+      "30s · 3 palabras · 1 pase · 4 rondas",
+    );
+    expect(
+      formatRules({
+        ...DEFAULT_SETTINGS,
+        skipsPerTurn: null,
+        rounds: [true, false, false, false],
+      }),
+    ).toBe("30s · 3 palabras · pases ilimitados · 1 ronda");
   });
 });
 

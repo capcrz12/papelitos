@@ -12,6 +12,8 @@ export interface MatchSettings {
   /** Una posición por ronda, en el orden de `ROUNDS`. */
   rounds: boolean[];
   showIndividualStats: boolean;
+  sound: boolean;
+  vibration: boolean;
 }
 
 export interface MatchSetup {

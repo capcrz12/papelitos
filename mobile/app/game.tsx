@@ -56,7 +56,8 @@ function Match() {
   const { setup, words, setResult } = useMatch();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const sounds = useSoundEffects();
+  const sounds = useSoundEffects(setup.settings.sound);
+  const haptics = setup.settings.vibration ? vibrate : null;
   const acceptTap = useTapGuard(DOUBLE_TAP_MS);
   useKeepAwake();
   const [match, dispatch] = useReducer(matchReducer, null, () =>
@@ -111,21 +112,21 @@ function Match() {
     const isLastWord = match.queue.length === 1;
     if (isLastWord) sounds.stopAll();
     void sounds.play("success");
-    vibrate.correct();
+    haptics?.correct();
     dispatch({ type: "correct" });
   };
 
   const skip = () => {
     if (!acceptTap()) return;
     void sounds.play("skip");
-    vibrate.skip();
+    haptics?.skip();
     dispatch({ type: "skip" });
   };
 
   const handleTimeout = () => {
     sounds.stopAll();
     void sounds.play("ends");
-    vibrate.timeout();
+    haptics?.timeout();
     dispatch({ type: "timeout" });
   };
 

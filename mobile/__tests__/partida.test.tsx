@@ -1,6 +1,8 @@
 import { act, fireEvent } from "@testing-library/react-native";
 import { Alert, AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAudioPlayer } from "expo-audio";
+import { notificationAsync } from "expo-haptics";
 import { router } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
 
@@ -140,6 +142,32 @@ it("un doble toque solo cuenta un acierto", async () => {
   expect(screen.getByText("Aciertos en la ronda: 2")).toBeTruthy();
 });
 
+it("no suena ni vibra si se desactiva en los ajustes", async () => {
+  await openApp();
+  act(() => router.push("/config"));
+  fireEvent(screen.getByLabelText("Sonido"), "valueChange", false);
+  fireEvent(screen.getByLabelText("Vibración"), "valueChange", false);
+  press("Guardar y volver");
+  ["Ana", "Beto"].forEach((name) => addPlayer(0, name));
+  ["Carla", "Dani"].forEach((name) => addPlayer(1, name));
+  press("Comenzar partida");
+  wait(1000);
+  submitAllWords();
+  jest.mocked(createAudioPlayer).mock.results.forEach(({ value }) => {
+    value.play.mockClear();
+  });
+  jest.mocked(notificationAsync).mockClear();
+  press("Listo");
+  startTurn();
+  press("Correcto");
+  await finishStorage();
+
+  jest.mocked(createAudioPlayer).mock.results.forEach(({ value }) => {
+    expect(value.play).not.toHaveBeenCalled();
+  });
+  expect(notificationAsync).not.toHaveBeenCalled();
+});
+
 it("la pausa oculta la palabra y detiene el tiempo", async () => {
   await createMatch();
   submitAllWords();
@@ -240,9 +268,11 @@ it("recuerda los jugadores al volver a abrir la app y permite borrarlos", async 
 it("mantiene los ajustes guardados en la pantalla de equipos", async () => {
   await openApp("/teams");
   act(() => router.push("/config"));
+  press("Rápida");
+  press("Personalizada");
   press("45s");
   press("Guardar y volver");
 
   expect(getPathname()).toBe("/teams");
-  expect(screen.getByText(/45s · 3 palabras/)).toBeTruthy();
+  expect(screen.getByText("45s · 2 palabras · 1 pase · 3 rondas")).toBeTruthy();
 });
