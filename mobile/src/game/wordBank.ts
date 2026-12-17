@@ -1,0 +1,211 @@
+export interface WordCategory {
+  name: string;
+  words: string[];
+}
+
+const parse = (list: string): string[] =>
+  list
+    .split(",")
+    .map((word) => word.trim())
+    .filter(Boolean);
+
+/**
+ * Palabras que sugiere la app. Cada una debe poder describirse, imitarse y
+ * sonorizarse, así que se evitan los conceptos abstractos.
+ */
+export const WORD_BANK: WordCategory[] = [
+  {
+    name: "Objetos",
+    words: parse(`
+      paraguas, sacacorchos, tijeras, martillo, destornillador, taladro, sierra, alicates, llave inglesa, escalera,
+      cubo, fregona, escoba, recogedor, aspiradora, plancha, lavadora, lavavajillas, nevera, microondas,
+      tostadora, batidora, exprimidor, cafetera, tetera, sartén, rallador, colador, abrelatas, tenedor,
+      cuchillo, servilleta, mantel, vela, mechero, cerilla, linterna, bombilla, lámpara, enchufe,
+      ventilador, manta, almohada, colchón, sábana, percha, armario, espejo, peine, cepillo de dientes,
+      secador de pelo, maquinilla de afeitar, pintalabios, esmalte de uñas, champú, esponja, toalla, bañera, ducha, váter,
+      papel higiénico, grifo, cortina, persiana, alfombra, sofá, mecedora, taburete, reloj de pulsera, despertador,
+      reloj de cuco, calendario, bolígrafo, lápiz, sacapuntas, goma de borrar, regla, grapadora, pegamento, pizarra,
+      tiza, mochila, maleta, monedero, cartera, candado, caja fuerte, hucha, buzón, periódico,
+      libro, gafas de sol, lupa, telescopio, microscopio, prismáticos, cámara de fotos, micrófono, altavoz, auriculares,
+      mando a distancia, televisor, ordenador, teclado, impresora, teléfono móvil, cargador, guitarra, piano, violín,
+      batería, trompeta, flauta, armónica, acordeón, maracas, castañuelas, pandereta, gaita, arpa,
+      saxofón, silbato, campana, balón, raqueta, bate de béisbol, patinete, monopatín, patines, bicicleta,
+      casco, moto, coche, camión, autobús, tractor, ambulancia, tren, helicóptero, avión,
+      globo aerostático, paracaídas, cohete, submarino, velero, ancla, remo, flotador, gafas de bucear, sombrilla,
+      tumbona, tienda de campaña, saco de dormir, brújula, mapa, hamaca, cometa, peonza, yoyó, cuerda de saltar,
+      columpio, tobogán, muñeca, osito de peluche, puzle, dado, baraja, tablero de ajedrez, diana, globo,
+      matasuegras, piñata, máscara, peluca, corbata, pajarita, cinturón, bufanda, guantes, gorro de lana,
+      sombrero de copa, zapatos de tacón, chanclas, botas de agua, calcetín, bikini, abanico, anillo, collar, pendientes,
+      corona, bastón, muletas, silla de ruedas
+    `),
+  },
+  {
+    name: "Animales y naturaleza",
+    words: parse(`
+      perro, gato, caballo, burro, vaca, toro, oveja, cabra, cerdo, gallina,
+      gallo, pollito, pato, ganso, pavo, pavo real, conejo, ratón, rata, hámster,
+      cobaya, ardilla, erizo, topo, murciélago, zorro, lobo, oso, oso panda, oso polar,
+      oso hormiguero, oso perezoso, koala, canguro, ornitorrinco, león, tigre, leopardo, pantera, guepardo,
+      lince, hiena, elefante, rinoceronte, hipopótamo, jirafa, cebra, camello, llama, ciervo,
+      reno, búfalo, jabalí, mono, gorila, chimpancé, orangután, lémur, mapache, mofeta,
+      castor, nutria, armadillo, suricata, foca, morsa, león marino, ballena, orca, delfín,
+      tiburón, tiburón martillo, pez espada, pez globo, pez payaso, pez volador, piraña, caballito de mar, estrella de mar, erizo de mar,
+      medusa, pulpo, calamar, cangrejo, cangrejo ermitaño, langosta, gamba, mejillón, ostra, caracol,
+      lombriz, sanguijuela, tortuga, cocodrilo, iguana, camaleón, lagartija, serpiente, cobra, serpiente de cascabel,
+      rana, sapo, renacuajo, águila, halcón, buitre, búho, cuervo, gaviota, pelícano,
+      cigüeña, flamenco, cisne, pingüino, avestruz, loro, tucán, canario, gorrión, golondrina,
+      paloma, colibrí, pájaro carpintero, mosca, mosquito, abeja, avispa, mariposa, oruga, gusano de seda,
+      hormiga, escarabajo, mariquita, libélula, saltamontes, grillo, mantis religiosa, cucaracha, pulga, piojo,
+      garrapata, araña, tarántula, escorpión, ciempiés, dinosaurio, tiranosaurio, mamut, unicornio, dragón,
+      árbol, palmera, pino, cactus, girasol, rosa, margarita, tulipán, trébol de cuatro hojas, planta carnívora,
+      seta, bellota, tronco, hoja seca, telaraña, nido, colmena, hormiguero, volcán, terremoto,
+      tornado, huracán, tsunami, rayo, trueno, arcoíris, nevada, granizo, niebla, eclipse,
+      luna llena, estrella fugaz, cascada, avalancha, ola gigante
+    `),
+  },
+  {
+    name: "Comida y bebida",
+    words: parse(`
+      croqueta, gazpacho, paella, tortilla de patatas, jamón serrano, chorizo, morcilla, queso, pan con tomate, bocadillo,
+      sándwich, hamburguesa, perrito caliente, pizza, espaguetis, macarrones, lasaña, sushi, ramen, rollito de primavera,
+      arroz tres delicias, taco, burrito, nachos, guacamole, fajitas, kebab, falafel, cuscús, curry,
+      fondue, cruasán, gofre, crepe, tortitas, donut, magdalena, bizcocho, tarta de cumpleaños, tarta de queso,
+      tarta de manzana, flan, arroz con leche, torrija, churros con chocolate, buñuelo, ensaimada, polvorón, turrón, mazapán,
+      roscón de Reyes, uvas de Nochevieja, galleta, galleta de la suerte, chocolate, bombón, chicle, caramelo, piruleta, algodón de azúcar,
+      palomitas, gominola, regaliz, helado, polo, granizado, batido, horchata, zumo de naranja, limonada,
+      refresco de cola, café, té, infusión, chocolate caliente, leche, yogur, mantequilla, mermelada, miel,
+      azúcar, sal, pimienta, aceite de oliva, vinagre, kétchup, mostaza, mayonesa, salsa picante, cerveza,
+      vino tinto, champán, sidra, sangría, mojito, agua con gas, cubito de hielo, huevo frito, huevo duro, beicon,
+      filete, albóndiga, costillas, pollo asado, alitas de pollo, pavo relleno, cordero asado, pincho moruno, empanada, empanadilla,
+      cocido, lentejas, fabada, garbanzos, sopa de letras, puré de patatas, patatas fritas, patatas bravas, patata asada, ensalada,
+      ensaladilla rusa, calamares a la romana, pulpo a la gallega, boquerones en vinagre, sardinas asadas, salmón ahumado, atún en lata, caviar, anchoa, aceituna,
+      pepinillo, pipas, cacahuete, almendra, nuez, avellana, pistacho, castaña asada, dátil, manzana,
+      pera, plátano, naranja, mandarina, limón, fresa, cereza, frambuesa, uva, melón,
+      sandía, piña, coco, mango, kiwi, aguacate, melocotón, ciruela, higo, granada,
+      tomate, lechuga, pepino, zanahoria, cebolla, ajo, pimiento, guindilla, berenjena, calabacín,
+      calabaza, brócoli, coliflor, alcachofa, espárrago, espinacas, guisantes, judías verdes, champiñón, maíz,
+      rábano, remolacha
+    `),
+  },
+  {
+    name: "Lugares",
+    words: parse(`
+      Torre Eiffel, gasolinera, playa, montaña, desierto, selva, isla desierta, cueva, bosque, río,
+      pantano, glaciar, Polo Norte, acantilado, puerto, faro, muelle, puente, túnel, autopista,
+      rotonda, semáforo, paso de peatones, aparcamiento, peaje, estación de tren, parada de autobús, aeropuerto, metro, parque,
+      parque infantil, parque de atracciones, montaña rusa, noria, tiovivo, casa del terror, parque acuático, zoo, acuario, circo,
+      feria, plaza de toros, estadio de fútbol, gimnasio, piscina, pista de tenis, pista de patinaje, pista de esquí, bolera, campo de golf,
+      cancha de baloncesto, hipódromo, circuito de carreras, cine, teatro, ópera, discoteca, karaoke, casino, sala de escape,
+      museo, biblioteca, librería, colegio, guardería, universidad, laboratorio, hospital, farmacia, consulta del dentista,
+      sala de espera, veterinario, quirófano, comisaría, cárcel, juzgado, parque de bomberos, ayuntamiento, oficina de correos, banco,
+      cajero automático, oficina, fábrica, obra, mina, vertedero, supermercado, mercado, centro comercial, probador,
+      zapatería, juguetería, joyería, floristería, frutería, pescadería, carnicería, panadería, peluquería, lavandería,
+      ferretería, quiosco, restaurante, bar, cafetería, chiringuito, bufé libre, hotel, balneario, sauna,
+      camping, granja, establo, gallinero, molino de viento, viñedo, huerto, invernadero, jardín, laberinto,
+      cementerio, iglesia, catedral, mezquita, castillo, palacio, muralla, ruinas romanas, pirámide, iglú,
+      cabaña, casa del árbol, rascacielos, ascensor, escaleras mecánicas, azotea, balcón, garaje, sótano, desván,
+      cocina, cuarto de baño, dormitorio, salón, chimenea, barco pirata, crucero, estación espacial, Luna, Marte,
+      Sol, planeta Saturno, agujero negro, Estatua de la Libertad, Coliseo, Torre de Pisa, Gran Muralla China, Taj Mahal, Machu Picchu, Big Ben,
+      Sagrada Familia, Alhambra, Acueducto de Segovia, Museo del Prado, Teide, Camino de Santiago, Venecia, París, Londres, Nueva York,
+      Roma, Las Vegas, Hollywood, Río de Janeiro, Hawái, Egipto, Japón, China, México, Australia,
+      Brasil, India, Antártida
+    `),
+  },
+  {
+    name: "Personajes",
+    words: parse(`
+      Drácula, Don Quijote, Sancho Panza, Frankenstein, hombre lobo, momia, zombi, fantasma, bruja, vampiro,
+      esqueleto, sirena, hada, elfo, duende, ogro, gigante, cíclope, minotauro, Zeus,
+      Hércules, Cupido, Thor, Neptuno, Papá Noel, Reyes Magos, Ratoncito Pérez, hombre del saco, Yeti, monstruo del lago Ness,
+      extraterrestre, robot, superhéroe, ángel, la Muerte, Superman, Batman, Joker, Catwoman, Wonder Woman,
+      Spiderman, Hulk, Iron Man, Capitán América, Lobezno, El Zorro, Robin Hood, Tarzán, King Kong, Godzilla,
+      Sherlock Holmes, James Bond, Indiana Jones, Rocky Balboa, Terminator, Rambo, Darth Vader, Yoda, Chewbacca, Harry Potter,
+      Voldemort, Gandalf, Gollum, Mary Poppins, Willy Wonka, Charlot, Forrest Gump, Jack Sparrow, Capitán Garfio, Peter Pan,
+      Campanilla, Pinocho, Blancanieves, Cenicienta, Bella Durmiente, Caperucita Roja, lobo feroz, Rapunzel, Aladdín, genio de la lámpara,
+      Alicia, Sombrerero Loco, Reina de Corazones, Winnie the Pooh, Dumbo, Bambi, Simba, Mickey Mouse, Pato Donald, Goofy,
+      Buzz Lightyear, Nemo, Elsa, Bob Esponja, Patricio Estrella, Homer Simpson, Bart Simpson, Pikachu, Goku, Doraemon,
+      Heidi, Mario Bros, Sonic, Pac-Man, Lara Croft, Donkey Kong, Bugs Bunny, Pato Lucas, Piolín, Correcaminos,
+      Coyote, Demonio de Tasmania, Popeye, Pantera Rosa, Scooby-Doo, Tom y Jerry, Pedro Picapiedra, oso Yogui, Garfield, Snoopy,
+      Astérix, Obélix, Tintín, Pitufo, Mortadelo, Filemón, Zipi y Zape, rana Gustavo, E. T., Barbie,
+      Míster Potato, Peppa Pig, Cleopatra, Tutankamón, Julio César, Nerón, Napoleón, Cristóbal Colón, Juana de Arco, María Antonieta,
+      Leonardo da Vinci, Miguel Ángel, Mona Lisa, Picasso, Dalí, Van Gogh, Frida Kahlo, Velázquez, Mozart, Beethoven,
+      Einstein, Newton, Marie Curie, Darwin, Neil Armstrong, Gandhi, Martin Luther King, Cervantes, Shakespeare, Elvis Presley,
+      Michael Jackson, Freddie Mercury, John Lennon, Bob Marley, Madonna, Shakira, Julio Iglesias, Raffaella Carrà, Lola Flores, Marilyn Monroe,
+      Bruce Lee, Chuck Norris, Muhammad Ali, Usain Bolt, Michael Jordan, Rafa Nadal, Fernando Alonso, Messi, Cristiano Ronaldo, Maradona,
+      Pelé, Adán y Eva, Noé
+    `),
+  },
+  {
+    name: "Profesiones y tipos de gente",
+    words: parse(`
+      bombero, árbitro, policía, detective, espía, ladrón, carterista, juez, abogado, médico,
+      cirujano, enfermera, dentista, psicólogo, farmacéutico, fisioterapeuta, masajista, profesor, maestra de infantil, director de colegio,
+      bibliotecaria, científico loco, astronauta, astrónomo, arqueólogo, meteorólogo, ingeniero, arquitecto, albañil, fontanero,
+      electricista, carpintero, cerrajero, deshollinador, jardinero, leñador, agricultor, pastor, apicultor, pescador,
+      marinero, capitán de barco, pirata, buzo, socorrista, piloto de avión, azafata, controlador aéreo, taxista, conductor de autobús,
+      camionero, maquinista, mecánico, repartidor de pizzas, cartero, basurero, barrendero, limpiacristales, camarero, cocinero,
+      pastelero, panadero, carnicero, pescadero, cajera, modelo, diseñador de moda, sastre, peluquero, maquilladora,
+      tatuador, fotógrafo, paparazi, periodista, presentador de televisión, actor, director de cine, doble de acción, cantante, cantante de ópera,
+      director de orquesta, pianista, violinista, pinchadiscos, rapero, bailarina de ballet, bailaora de flamenco, escritor, poeta, pintor,
+      escultor, alfarero, payaso, mago, malabarista, trapecista, domador de leones, equilibrista, ventrílocuo, hipnotizador,
+      humorista, mimo, estatua humana, músico callejero, pitonisa, torero, futbolista, portero de fútbol, entrenador, tenista,
+      nadador, gimnasta, boxeador, judoca, karateka, luchador de sumo, ciclista, jinete, vaquero, esquiador,
+      surfista, escalador, paracaidista, culturista, ajedrecista, animadora, soldado, francotirador, guardaespaldas, vigilante de seguridad,
+      portero de discoteca, carcelero, preso, verdugo, caballero medieval, princesa, rey, bufón, gladiador, samurái,
+      ninja, vikingo, cavernícola, faraón, emperador romano, monja, cura, monje budista, papa, político,
+      presidente, alcalde, vendedor ambulante, informático, youtuber, jugador de videojuegos, secretaria, jefe, niñera, abuela,
+      bebé, adolescente, suegra, recién casados, embarazada, gemelos, turista, mochilero, excursionista, náufrago,
+      millonario, hippie, punki, motero, vecino ruidoso, sonámbulo, invitado pesado, jugador de bingo, cazador, cuentacuentos
+    `),
+  },
+  {
+    name: "Acciones",
+    words: parse(`
+      hacer la maleta, estornudar, bostezar, roncar, toser, tener hipo, llorar, reír a carcajadas, gritar, susurrar,
+      silbar, cantar en la ducha, aplaudir, chasquear los dedos, guiñar un ojo, sacar la lengua, morderse las uñas, rascarse la espalda, hacer cosquillas, dar un abrazo,
+      dar un beso, chocar los cinco, saludar, despedirse, hacer una reverencia, pedir matrimonio, casarse, lanzar el ramo, dar a luz, cambiar un pañal,
+      dar el biberón, soplar las velas, abrir un regalo, brindar, descorchar una botella, bailar un vals, bailar la conga, bailar salsa, bailar flamenco, hacer el pino,
+      dar una voltereta, hacer flexiones, hacer abdominales, levantar pesas, correr una maratón, saltar a la comba, saltar en paracaídas, hacer puenting, montar a caballo, montar en bicicleta,
+      montar en camello, patinar sobre hielo, esquiar, hacer surf, bucear, nadar a espalda, tirarse de bomba, remar, pescar, escalar,
+      hacer yoga, meditar, jugar al golf, jugar al tenis, jugar al ping-pong, jugar al billar, jugar a los bolos, jugar a los dardos, jugar al ajedrez, jugar al escondite,
+      jugar a la rayuela, tirar un penalti, meter un gol, meter una canasta, boxear, hacer kárate, tirar con arco, hacer esgrima, conducir, aparcar,
+      cambiar una rueda, echar gasolina, hacer autostop, perder el autobús, remolcar un coche, pasar la ITV, pasar por el detector de metales, cocinar, pelar patatas, cortar cebolla,
+      batir huevos, amasar pan, hacer una barbacoa, poner la mesa, fregar los platos, quemar la comida, comer con palillos, comer espaguetis, beber con pajita, sacar la basura,
+      barrer, pasar la aspiradora, planchar una camisa, tender la ropa, doblar una sábana, hacer la cama, limpiar los cristales, regar las plantas, cortar el césped, plantar un árbol,
+      pintar una pared, colgar un cuadro, clavar un clavo, cambiar una bombilla, montar un mueble, desatascar el váter, matar un mosquito, ducharse, lavarse los dientes, afeitarse,
+      peinarse, maquillarse, pintarse las uñas, depilarse, echarse crema solar, tomar el sol, atarse los cordones, ponerse una corbata, ponerse las lentillas, subirse la cremallera,
+      probarse ropa, coser un botón, hacer punto, dormir la siesta, apagar el despertador, levantarse con resaca, tener una pesadilla, contar ovejas, leer un cuento, escribir una carta,
+      hacer un examen, copiar en un examen, pasar lista, levantar la mano, quedarse en blanco, hablar por teléfono, hacerse un selfi, grabar un vídeo, hacer una foto de grupo, buscar las llaves,
+      abrir una cerradura, quedarse encerrado en el ascensor, tropezar, resbalar con un plátano, pisar una caca, pisar un chicle, pillarse un dedo, quemarse la lengua, darse un golpe en el dedo del pie, romper un espejo,
+      vomitar, marearse en un barco, ponerse una inyección, tomar la temperatura, hacer el boca a boca, vendar una herida, pasear al perro, bañar al gato, ordeñar una vaca, esquilar una oveja,
+      huir de un toro, domar un león, cazar mariposas, espantar moscas, hacer un muñeco de nieve, pelea de bolas de nieve, hacer un castillo de arena, volar una cometa, encender una hoguera, contar historias de miedo,
+      mirar las estrellas, tirar de la cuerda, romper una piñata, tirar petardos, disfrazarse, robar un banco, escapar de la cárcel, espiar a los vecinos, forzar una puerta, hacer un truco de magia,
+      hacer malabares, andar por la cuerda floja, tocar el timbre y correr, votar, hacer cola
+    `),
+  },
+  {
+    name: "Cine, series, música y fiestas",
+    words: parse(`
+      Titanic, Shrek, El rey león, La sirenita, La bella y la bestia, Frozen, Toy Story, Buscando a Nemo, Ratatouille, Up,
+      Monstruos S. A., Los Increíbles, Cars, WALL-E, Ice Age, Madagascar, Kung Fu Panda, Cómo entrenar a tu dragón, Gru: mi villano favorito, 101 dálmatas,
+      El libro de la selva, Mulán, Pocahontas, Parque Jurásico, Star Wars, El señor de los anillos, Piratas del Caribe, Matrix, Avatar, Gladiator,
+      Braveheart, Regreso al futuro, Los cazafantasmas, Gremlins, Los Goonies, Karate Kid, Grease, Dirty Dancing, Pretty Woman, Flashdance,
+      Fiebre del sábado noche, Cantando bajo la lluvia, Mamma Mia, La La Land, El mago de Oz, Sonrisas y lágrimas, Lo que el viento se llevó, Casablanca, El padrino, Psicosis,
+      El resplandor, El exorcista, La niña de The Ring, Scream, It, Saw, Alien, Men in Black, Solo en casa, Jumanji,
+      Sister Act, Señora Doubtfire, Los juegos del hambre, Crepúsculo, Misión imposible, Fast & Furious, Ocho apellidos vascos, Torrente, El laberinto del fauno, Los otros,
+      Mujeres al borde de un ataque de nervios, Juego de tronos, La casa de papel, Stranger Things, Breaking Bad, Friends, The Walking Dead, El juego del calamar, Los Simpson, Futurama,
+      Vigilantes de la playa, El equipo A, El coche fantástico, MacGyver, Aquí no hay quien viva, La que se avecina, Cuéntame cómo pasó, Verano azul, Barrio Sésamo, Pokémon,
+      Dragon Ball, Oliver y Benji, Saber y ganar, Pasapalabra, La ruleta de la suerte, Gran Hermano, Supervivientes, Operación Triunfo, MasterChef, Tetris,
+      Los Sims, Minecraft, Monopoly, Trivial, Twister, Cluedo, parchís, juego de la oca, dominó, tres en raya,
+      piedra papel o tijera, gallinita ciega, sillas musicales, pilla-pilla, Macarena, Aserejé, La bamba, Bohemian Rhapsody, Thriller, We Will Rock You,
+      Yellow Submarine, YMCA, Despacito, Waka Waka, Paquito el chocolatero, Los pajaritos, Cumpleaños feliz, Noche de paz, Los peces en el río, Cinco lobitos,
+      La cucaracha, Marcha nupcial, El lago de los cisnes, El cascanueces, Himno de la alegría, Las cuatro estaciones, rock and roll, heavy metal, reguetón, jazz,
+      tango, breakdance, claqué, danza del vientre, twist, sevillanas, chotis, jota, hula hula, hip hop,
+      baile de robot, boda, bautizo, primera comunión, cumpleaños, despedida de soltero, fiesta de pijamas, fiesta sorpresa, Nochebuena, Nochevieja,
+      Navidad, Carnaval, Halloween, San Valentín, San Fermín, las Fallas, la Tomatina, Feria de Abril, Semana Santa, Eurovisión,
+      Juegos Olímpicos, Mundial de fútbol, Tour de Francia, Lotería de Navidad, amigo invisible, cabalgata de Reyes, fuegos artificiales, concierto de rock, obra de teatro, musical,
+      película muda, película de terror, película del oeste, película de risa, dibujos animados, teatro de marionetas, sombras chinescas, anuncio de televisión, telediario, telenovela,
+      banda sonora, alfombra roja, persecución de coches, beso de película, duelo de espadas, final feliz, videoclip, orquesta de pueblo
+    `),
+  },
+];
