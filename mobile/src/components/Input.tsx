@@ -1,6 +1,12 @@
-import React from 'react';
-import { TextInput as RNTextInput, StyleSheet, TextInputProps, View, Text } from 'react-native';
-import { colors, spacing, borderRadius, typography } from '../constants/theme';
+import React from "react";
+import {
+  TextInput as RNTextInput,
+  StyleSheet,
+  TextInputProps,
+  View,
+  Text,
+} from "react-native";
+import { colors, spacing, borderRadius, typography } from "../constants/theme";
 
 interface InputProps extends TextInputProps {
   label?: string;

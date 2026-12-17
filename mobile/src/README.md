@@ -1,16 +1,24 @@
-# Mobile Source
-
-Codigo fuente de la app movil QueRule.
-
-## Estructura
+# Código fuente de QueRule
 
 ```text
+app/                 Pantallas (Expo Router)
+__tests__/           Pruebas de flujo completo por las pantallas
 src/
-  components/
-  constants/
+  game/              Reglas del juego, sin React. Con pruebas unitarias
+  state/             Datos de la partida que comparten las pantallas
+  hooks/             Temporizador, sonidos y confirmación de salida
+  components/        Componentes de interfaz reutilizables
+  components/game/   Las fases de un turno
+  constants/         Colores y medidas
 ```
 
-## Notas
+- `game/match.ts` contiene las reglas como un reducer puro: cada acción devuelve un estado nuevo.
+- `game/teams.ts` y `game/rounds.ts` son el único sitio donde se definen equipos y rondas.
+- `state/MatchContext.tsx` guarda los datos solo en memoria, como indica la política de privacidad.
 
-- `components/`: componentes reutilizables de interfaz.
-- `constants/theme.ts`: colores y tokens visuales.
+## Comprobaciones
+
+```bash
+npm run typecheck
+npm test
+```

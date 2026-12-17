@@ -1,0 +1,18 @@
+// Moti anima en el hilo nativo: en las pruebas basta con una vista normal.
+jest.mock("moti", () => {
+  const { View } = require("react-native");
+  return { MotiView: View, AnimatePresence: ({ children }) => children };
+});
+
+jest.mock("expo-audio", () => ({
+  setAudioModeAsync: jest.fn(async () => {}),
+  createAudioPlayer: jest.fn(() => ({
+    play: jest.fn(),
+    pause: jest.fn(),
+    remove: jest.fn(),
+    seekTo: jest.fn(async () => {}),
+  })),
+}));
+
+// Los iconos cargan su fuente de forma asíncrona.
+jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));

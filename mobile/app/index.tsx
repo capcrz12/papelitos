@@ -9,11 +9,33 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { Button } from "../src/components/Button";
+import { Button, GradientScreen } from "../src/components";
+import { ROUNDS } from "../src/game/rounds";
+import { useMatch } from "../src/state/MatchContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const STEPS = [
+  {
+    title: "Crea equipos",
+    text: "Reparte los jugadores en dos equipos para enfrentarse.",
+  },
+  {
+    title: "Configura la partida",
+    text: "Cambia el juego, los tiempos, y el número de palabras.",
+  },
+  {
+    title: "Entrega el móvil",
+    text: "Ve pasando el móvil a los jugadores para que escriban palabras de cualquier categoría.",
+  },
+  {
+    title: "Jugamos",
+    text: "Un jugador describe y el resto del equipo resuelve tantas palabras como puedan en su turno. Para pasar de ronda se tienen que acabar todas las palabras. El equipo con más palabras acertadas gana la ronda.",
+  },
+];
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { reset } = useMatch();
   const { width } = useWindowDimensions();
   const isCompact = width < 390;
   const insets = useSafeAreaInsets();
@@ -42,13 +64,13 @@ export default function HomeScreen() {
     ]).start();
   }, []);
 
+  const createMatch = () => {
+    reset();
+    router.push("/teams");
+  };
+
   return (
-    <LinearGradient
-      colors={["#fff4d9", "#ffe4d6", "#f7f7ff"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.container}
-    >
+    <GradientScreen>
       <View pointerEvents="none" style={styles.backgroundLayer}>
         <View style={[styles.glowOrb, styles.glowOrbTop]} />
         <View style={[styles.glowOrb, styles.glowOrbMiddle]} />
@@ -173,58 +195,19 @@ export default function HomeScreen() {
                 isCompact && styles.featureListCompact,
               ]}
             >
-              <View
-                style={[
-                  styles.featureCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.featureStep}>01</Text>
-                <Text style={styles.featureTitle}>Crea equipos</Text>
-                <Text style={styles.featureText}>
-                  Reparte los jugadores en dos equipos para enfrentarse.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.featureCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.featureStep}>02</Text>
-                <Text style={styles.featureTitle}>Configura la partida</Text>
-                <Text style={styles.featureText}>
-                  Cambia el juego, los tiempos, y el número de palabras.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.featureCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.featureStep}>03</Text>
-                <Text style={styles.featureTitle}>Entrega el móvil</Text>
-                <Text style={styles.featureText}>
-                  Ve pasando el móvil a los jugadores para que escriban palabras
-                  de cualquier categoría.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.featureCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.featureStep}>04</Text>
-                <Text style={styles.featureTitle}>Jugamos</Text>
-                <Text style={styles.featureText}>
-                  Un jugador describe y el resto del equipo resuelve tantas
-                  palabras como puedan en su turno. Para pasar de ronda se
-                  tienen que acabar todas las palabras. El equipo con más
-                  palabras acertadas gana la ronda.
-                </Text>
-              </View>
+              {STEPS.map(({ title, text }, index) => (
+                <View
+                  key={title}
+                  style={[
+                    styles.featureCard,
+                    isCompact && styles.featureCardCompact,
+                  ]}
+                >
+                  <Text style={styles.featureStep}>0{index + 1}</Text>
+                  <Text style={styles.featureTitle}>{title}</Text>
+                  <Text style={styles.featureText}>{text}</Text>
+                </View>
+              ))}
             </View>
           </Animated.View>
 
@@ -251,58 +234,19 @@ export default function HomeScreen() {
                 isCompact && styles.featureListCompact,
               ]}
             >
-              <View
-                style={[
-                  styles.roundCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.roundStep}>Ronda 1</Text>
-                <Text style={styles.roundTitle}>Descripción</Text>
-                <Text style={styles.roundText}>
-                  Describe la palabra sin mencionar la propia palabra ni partes
-                  de ella.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.roundCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.roundStep}>Ronda 2</Text>
-                <Text style={styles.roundTitle}>Una palabra</Text>
-                <Text style={styles.roundText}>
-                  Solo puedes decir una única palabra para describirla, sin
-                  mencionar la propia palabra.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.roundCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.roundStep}>Ronda 3</Text>
-                <Text style={styles.roundTitle}>Mímica</Text>
-                <Text style={styles.roundText}>
-                  Todo vale menos hablar: está prohibido hacer cualquier tipo de
-                  ruido.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.roundCard,
-                  isCompact && styles.featureCardCompact,
-                ]}
-              >
-                <Text style={styles.roundStep}>Ronda 4</Text>
-                <Text style={styles.roundTitle}>Sonidos</Text>
-                <Text style={styles.roundText}>
-                  Haz sonidos de espaldas o con los ojos cerrados. No vale
-                  ningún gesto, apáñatelas como puedas.
-                </Text>
-              </View>
+              {ROUNDS.map(({ id, name, description }) => (
+                <View
+                  key={id}
+                  style={[
+                    styles.roundCard,
+                    isCompact && styles.featureCardCompact,
+                  ]}
+                >
+                  <Text style={styles.roundStep}>Ronda {id}</Text>
+                  <Text style={styles.roundTitle}>{name}</Text>
+                  <Text style={styles.roundText}>{description}</Text>
+                </View>
+              ))}
             </View>
           </Animated.View>
         </View>
@@ -311,20 +255,17 @@ export default function HomeScreen() {
       <View style={[styles.floatingCtaWrap, { bottom: insets.bottom + 16 }]}>
         <Button
           title="Crear partida"
-          onPress={() => router.push("/teams")}
+          onPress={createMatch}
           variant="primary"
           size="large"
           style={styles.ctaButton}
         />
       </View>
-    </LinearGradient>
+    </GradientScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   backgroundLayer: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -439,24 +380,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "900",
     letterSpacing: 2,
-  },
-  previewMetaRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  previewPill: {
-    backgroundColor: "rgba(255,255,255,0.14)",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  previewPillWarm: {
-    backgroundColor: "rgba(251,146,60,0.22)",
-  },
-  previewPillText: {
-    color: "#ffffff",
-    fontWeight: "700",
-    fontSize: 12,
   },
   previewSideColumn: {
     width: 104,

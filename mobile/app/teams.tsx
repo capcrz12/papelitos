@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Animated,
@@ -10,389 +10,120 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { Input } from "../src/components/Input";
-import { Button } from "../src/components/Button";
-import { LoadingOverlay } from "../src/components/LoadingOverlay";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  Button,
+  GradientScreen,
+  Input,
+  LoadingOverlay,
+} from "../src/components";
+import {
+  getTeam,
+  getTeamPlayers,
+  getTeamsWithFewPlayers,
+  MAX_TEAMS,
+  MIN_PLAYERS_PER_TEAM,
+  MIN_TEAMS,
+} from "../src/game/teams";
+import { useMatch } from "../src/state/MatchContext";
 
-interface PlayerConfig {
-  id: string;
-  name: string;
-  team: number;
-}
-
-interface MatchSettings {
-  timePerTurn: number;
-  wordsPerPlayer: number;
-  skipsPerTurn: number | null;
-  rounds: boolean[];
-  showIndividualStats: boolean;
-  teamNames: Record<string, string>;
-  teamOrder: number[];
-}
-
-const TEAM_COLOR_NAMES: Record<number, string> = {
-  1: "Azul",
-  2: "Rojo",
-  3: "Verde",
-  4: "Morado",
-  5: "Naranja",
-};
-
-const TEAM_THEME: Record<
-  number,
-  { tint: string; border: string; dot: string }
-> = {
-  1: { tint: "#edf5ff", border: "#bfdbfe", dot: "#2563eb" },
-  2: { tint: "#fff1f2", border: "#fecdd3", dot: "#dc2626" },
-  3: { tint: "#f0fdf4", border: "#bbf7d0", dot: "#16a34a" },
-  4: { tint: "#f5f3ff", border: "#ddd6fe", dot: "#7c3aed" },
-  5: { tint: "#fff7ed", border: "#fed7aa", dot: "#ea580c" },
-};
-
-const getDefaultTeamName = (teamId: number) =>
-  TEAM_COLOR_NAMES[teamId] || "Equipo";
-
-const formatSkipsPerTurn = (value: number | null) =>
+const formatSkips = (value: number | null) =>
   value === null
     ? "pases ilimitados"
     : `${value} pase${value === 1 ? "" : "s"}`;
 
-const normalizeTeamOrder = (input: unknown): number[] => {
-  if (!Array.isArray(input)) {
-    return [1, 2];
-  }
-
-  const parsed = input
-    .map((value) => Number(value))
-    .filter(
-      (value, index, all) =>
-        Number.isInteger(value) && value > 0 && all.indexOf(value) === index,
-    )
-    .sort((a, b) => a - b);
-
-  return parsed.length >= 2 ? parsed : [1, 2];
-};
-
-const normalizeTeamNames = (
-  input: unknown,
-  teamOrder: number[],
-): Record<string, string> => {
-  const fallback: Record<string, string> = {};
-  teamOrder.forEach((teamId) => {
-    fallback[String(teamId)] = getDefaultTeamName(teamId);
-  });
-
-  if (!input || typeof input !== "object") {
-    return fallback;
-  }
-
-  const raw = input as Record<string, unknown>;
-  const normalized: Record<string, string> = {};
-
-  Object.entries(raw).forEach(([key, value]) => {
-    if (typeof value !== "string") {
-      return;
-    }
-
-    const numericKey = Number(key);
-    if (Number.isInteger(numericKey) && numericKey > 0) {
-      normalized[String(numericKey)] =
-        value.trim() || getDefaultTeamName(numericKey);
-      return;
-    }
-
-    const match = key.match(/^team(\d+)$/i);
-    if (match) {
-      const id = Number(match[1]);
-      normalized[String(id)] = value.trim() || getDefaultTeamName(id);
-    }
-  });
-
-  return teamOrder.reduce<Record<string, string>>((acc, teamId) => {
-    const id = String(teamId);
-    acc[id] = normalized[id] || fallback[id];
-    return acc;
-  }, {});
-};
+const animateNextLayout = () =>
+  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
 export default function TeamsScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
   const insets = useSafeAreaInsets();
+  const { setup, addPlayer, removePlayer, addTeam, removeTeam } = useMatch();
+  const { players, teamIds, settings } = setup;
 
-  const initialPlayers = useMemo<PlayerConfig[]>(() => {
-    const raw = params.players as string | undefined;
-    if (!raw) {
-      return [];
-    }
-
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-
-      return parsed.map((player) => ({
-        id: String(player.id),
-        name: String(player.name || "").trim(),
-        team: Number(player.team) || 1,
-      }));
-    } catch {
-      return [];
-    }
-  }, [params.players]);
-
-  const initialSettings = useMemo<MatchSettings>(() => {
-    const raw = params.settings as string | undefined;
-    if (!raw) {
-      return {
-        timePerTurn: 30,
-        wordsPerPlayer: 3,
-        skipsPerTurn: 1,
-        rounds: [true, true, true, true],
-        showIndividualStats: false,
-        teamOrder: [1, 2],
-        teamNames: {
-          "1": getDefaultTeamName(1),
-          "2": getDefaultTeamName(2),
-        },
-      };
-    }
-
-    try {
-      const parsed = JSON.parse(raw);
-      const teamOrder = normalizeTeamOrder(parsed.teamOrder);
-      const teamNames = normalizeTeamNames(parsed.teamNames, teamOrder);
-
-      return {
-        timePerTurn: Number(parsed.timePerTurn) || 30,
-        wordsPerPlayer: Number(parsed.wordsPerPlayer) || 3,
-        skipsPerTurn:
-          parsed.skipsPerTurn === null
-            ? null
-            : Number(parsed.skipsPerTurn) > 0
-              ? Number(parsed.skipsPerTurn)
-              : 1,
-        rounds:
-          Array.isArray(parsed.rounds) && parsed.rounds.length === 4
-            ? parsed.rounds
-            : [true, true, true, true],
-        showIndividualStats: Boolean(parsed.showIndividualStats),
-        teamOrder,
-        teamNames,
-      };
-    } catch {
-      return {
-        timePerTurn: 30,
-        wordsPerPlayer: 3,
-        skipsPerTurn: 1,
-        rounds: [true, true, true, true],
-        showIndividualStats: false,
-        teamOrder: [1, 2],
-        teamNames: {
-          "1": getDefaultTeamName(1),
-          "2": getDefaultTeamName(2),
-        },
-      };
-    }
-  }, [params.settings]);
-
-  const [players, setPlayers] = useState<PlayerConfig[]>(initialPlayers);
-  const [settings, setSettings] = useState<MatchSettings>(initialSettings);
-  const [draftNamesByTeam, setDraftNamesByTeam] = useState<
-    Record<string, string>
-  >({});
+  const [draftNames, setDraftNames] = useState<Record<number, string>>({});
   const [isStartingMatch, setIsStartingMatch] = useState(false);
-
   const pulse = useRef(new Animated.Value(1)).current;
 
-  const playersByTeam = useMemo(() => {
-    const grouped: Record<number, PlayerConfig[]> = {};
-    settings.teamOrder.forEach((teamId) => {
-      grouped[teamId] = [];
-    });
-
-    players.forEach((player) => {
-      if (!grouped[player.team]) {
-        grouped[player.team] = [];
-      }
-      grouped[player.team].push(player);
-    });
-
-    return grouped;
-  }, [players, settings.teamOrder]);
-
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1.025,
-          duration: 900,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 900,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
-    ).start();
+    const pulseTo = (toValue: number) =>
+      Animated.timing(pulse, {
+        toValue,
+        duration: 900,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      });
+    const animation = Animated.loop(
+      Animated.sequence([pulseTo(1.025), pulseTo(1)]),
+    );
+    animation.start();
+    return () => animation.stop();
   }, [pulse]);
 
-  const addTeam = () => {
-    setSettings((previous) => {
-      if (previous.teamOrder.length >= 5) {
-        Alert.alert("Limite alcanzado", "Puedes jugar con hasta 5 equipos.");
-        return previous;
-      }
+  const setDraftName = (teamId: number, name: string) =>
+    setDraftNames((previous) => ({ ...previous, [teamId]: name }));
 
-      const nextTeamId =
-        previous.teamOrder.reduce((max, id) => Math.max(max, id), 0) + 1;
-      return {
-        ...previous,
-        teamOrder: [...previous.teamOrder, nextTeamId],
-        teamNames: {
-          ...previous.teamNames,
-          [String(nextTeamId)]: getDefaultTeamName(nextTeamId),
-        },
-      };
-    });
-  };
-
-  const removeTeam = (teamId: number) => {
-    if (settings.teamOrder.length <= 2) {
+  const handleAddTeam = () => {
+    if (teamIds.length >= MAX_TEAMS) {
       Alert.alert(
-        "Minimo 2 equipos",
-        "La partida necesita al menos 2 equipos.",
+        "Limite alcanzado",
+        `Puedes jugar con hasta ${MAX_TEAMS} equipos.`,
       );
       return;
     }
+    addTeam();
+  };
 
-    if ((playersByTeam[teamId] || []).length > 0) {
+  const handleRemoveTeam = (teamId: number) => {
+    if (getTeamPlayers(players, teamId).length > 0) {
       Alert.alert(
         "Equipo con jugadores",
         "Quita primero los jugadores del equipo antes de eliminarlo.",
       );
       return;
     }
-
-    setSettings((previous) => {
-      const teamOrder = previous.teamOrder.filter((id) => id !== teamId);
-      const teamNames = { ...previous.teamNames };
-      delete teamNames[String(teamId)];
-      return {
-        ...previous,
-        teamOrder,
-        teamNames,
-      };
-    });
+    removeTeam(teamId);
   };
 
-  const addPlayerToTeam = (teamId: number) => {
-    const key = String(teamId);
-    const name = (draftNamesByTeam[key] || "").trim();
-
+  const submitPlayer = (teamId: number) => {
+    const name = (draftNames[teamId] ?? "").trim();
     if (!name) {
       Alert.alert("Nombre requerido", "Escribe el nombre del jugador.");
       return;
     }
 
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setPlayers((previous) => [
-      ...previous,
-      {
-        id: `${Date.now()}_${Math.random().toString(16).slice(2, 8)}`,
-        name,
-        team: teamId,
-      },
-    ]);
-
-    setDraftNamesByTeam((previous) => ({
-      ...previous,
-      [key]: "",
-    }));
+    animateNextLayout();
+    addPlayer(name, teamId);
+    setDraftName(teamId, "");
   };
 
-  const removePlayer = (playerId: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setPlayers((previous) =>
-      previous.filter((player) => player.id !== playerId),
-    );
+  const handleRemovePlayer = (playerId: string) => {
+    animateNextLayout();
+    removePlayer(playerId);
   };
 
   const startMatch = () => {
-    const teamIds = settings.teamOrder;
-
-    if (teamIds.length < 2) {
-      Alert.alert(
-        "Equipos insuficientes",
-        "Necesitas al menos 2 equipos para empezar.",
-      );
-      return;
-    }
-
-    const teamsWithFewPlayers = teamIds.filter(
-      (teamId) => (playersByTeam[teamId] || []).length < 2,
-    );
-
-    if (teamsWithFewPlayers.length > 0) {
-      const teamList = teamsWithFewPlayers
-        .map((teamId) => {
-          const rawName = (settings.teamNames[String(teamId)] || "").trim();
-          return rawName || getDefaultTeamName(teamId);
-        })
-        .join(", ");
-
+    const incompleteTeams = getTeamsWithFewPlayers(players, teamIds);
+    if (incompleteTeams.length > 0) {
+      const names = incompleteTeams.map((id) => getTeam(id).name).join(", ");
       Alert.alert(
         "Jugadores insuficientes por equipo",
-        `Cada equipo necesita al menos 2 jugadores. Revisa: ${teamList}.`,
+        `Cada equipo necesita al menos ${MIN_PLAYERS_PER_TEAM} jugadores. Revisa: ${names}.`,
       );
       return;
     }
-
-    const finalTeamNames = teamIds.reduce<Record<string, string>>(
-      (acc, teamId) => {
-        const rawName = (settings.teamNames[String(teamId)] || "").trim();
-        acc[String(teamId)] = rawName || getDefaultTeamName(teamId);
-        return acc;
-      },
-      {},
-    );
 
     setIsStartingMatch(true);
     setTimeout(() => {
-      router.push({
-        pathname: "/word-submission",
-        params: {
-          setup: JSON.stringify({
-            players,
-            timePerTurn: settings.timePerTurn,
-            wordsPerPlayer: settings.wordsPerPlayer,
-            skipsPerTurn: settings.skipsPerTurn,
-            rounds: settings.rounds,
-            showIndividualStats: settings.showIndividualStats,
-            teamOrder: teamIds,
-            teamNames: finalTeamNames,
-          }),
-        },
-      });
+      router.push("/word-submission");
       setIsStartingMatch(false);
     }, 450);
   };
 
   return (
-    <LinearGradient
-      colors={["#fff4d9", "#ffe4d6", "#f7f7ff"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.container}
-    >
+    <GradientScreen>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View>
           <Text style={styles.title}>Equipos</Text>
@@ -402,52 +133,41 @@ export default function TeamsScreen() {
         </View>
         <TouchableOpacity
           style={styles.settingsButton}
-          onPress={() =>
-            router.push({
-              pathname: "/config",
-              params: {
-                players: JSON.stringify(players),
-                settings: JSON.stringify(settings),
-              },
-            })
-          }
+          onPress={() => router.push("/config")}
         >
           <Ionicons name="options-outline" size={18} color="#0f172a" />
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {settings.teamOrder.map((teamId) => {
-          const teamName =
-            (settings.teamNames[String(teamId)] || "").trim() ||
-            getDefaultTeamName(teamId);
-          const teamPlayers = playersByTeam[teamId] || [];
-          const theme = TEAM_THEME[teamId] || TEAM_THEME[5];
+        {teamIds.map((teamId) => {
+          const team = getTeam(teamId);
+          const teamPlayers = getTeamPlayers(players, teamId);
 
           return (
             <View
-              key={`team-${teamId}`}
+              key={teamId}
               style={[
                 styles.teamCard,
-                { backgroundColor: theme.tint, borderColor: theme.border },
+                { backgroundColor: team.tint, borderColor: team.border },
               ]}
             >
               <View style={styles.teamHeader}>
                 <View style={styles.teamIdentity}>
                   <View
-                    style={[styles.teamDot, { backgroundColor: theme.dot }]}
+                    style={[styles.teamDot, { backgroundColor: team.dot }]}
                   />
                   <View style={styles.teamTitleWrap}>
-                    <Text style={styles.teamTitle}>{teamName}</Text>
+                    <Text style={styles.teamTitle}>{team.name}</Text>
                     <Text style={styles.teamMeta}>
                       {teamPlayers.length} jugadores
                     </Text>
                   </View>
                 </View>
-                {settings.teamOrder.length > 2 && (
+                {teamIds.length > MIN_TEAMS && (
                   <TouchableOpacity
                     style={styles.removeTeamButton}
-                    onPress={() => removeTeam(teamId)}
+                    onPress={() => handleRemoveTeam(teamId)}
                   >
                     <Text style={styles.removeTeamButtonText}>Quitar</Text>
                   </TouchableOpacity>
@@ -456,25 +176,20 @@ export default function TeamsScreen() {
 
               <Input
                 placeholder="Nombre del jugador"
-                value={draftNamesByTeam[String(teamId)] || ""}
-                onChangeText={(value) =>
-                  setDraftNamesByTeam((previous) => ({
-                    ...previous,
-                    [String(teamId)]: value,
-                  }))
-                }
-                onSubmitEditing={() => addPlayerToTeam(teamId)}
+                value={draftNames[teamId] ?? ""}
+                onChangeText={(value) => setDraftName(teamId, value)}
+                onSubmitEditing={() => submitPlayer(teamId)}
               />
 
               <View style={styles.addPlayerRowCompact}>
                 <View style={styles.addPlayerInputWrap}>
                   <Text style={styles.addPlayerHint}>
-                    Agregar jugador a {teamName}
+                    Agregar jugador a {team.name}
                   </Text>
                 </View>
                 <TouchableOpacity
                   style={styles.addPlayerButton}
-                  onPress={() => addPlayerToTeam(teamId)}
+                  onPress={() => submitPlayer(teamId)}
                 >
                   <Ionicons name="add" size={18} color="#ffffff" />
                 </TouchableOpacity>
@@ -487,7 +202,9 @@ export default function TeamsScreen() {
                   teamPlayers.map((player) => (
                     <View key={player.id} style={styles.playerChip}>
                       <Text style={styles.playerChipText}>{player.name}</Text>
-                      <TouchableOpacity onPress={() => removePlayer(player.id)}>
+                      <TouchableOpacity
+                        onPress={() => handleRemovePlayer(player.id)}
+                      >
                         <Ionicons name="close" size={16} color="#dc2626" />
                       </TouchableOpacity>
                     </View>
@@ -498,7 +215,7 @@ export default function TeamsScreen() {
           );
         })}
 
-        <TouchableOpacity style={styles.addTeamCta} onPress={addTeam}>
+        <TouchableOpacity style={styles.addTeamCta} onPress={handleAddTeam}>
           <Text style={styles.addTeamCtaText}>+ Agregar equipo</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -506,7 +223,7 @@ export default function TeamsScreen() {
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         <Text style={styles.footerText}>
           {settings.timePerTurn}s · {settings.wordsPerPlayer} palabras ·{" "}
-          {formatSkipsPerTurn(settings.skipsPerTurn)} ·{" "}
+          {formatSkips(settings.skipsPerTurn)} ·{" "}
           {settings.rounds.filter(Boolean).length} rondas
         </Text>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>
@@ -523,14 +240,11 @@ export default function TeamsScreen() {
         visible={isStartingMatch}
         title="Preparando ronda inicial..."
       />
-    </LinearGradient>
+    </GradientScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   header: {
     paddingTop: 52,
     paddingHorizontal: 18,
@@ -615,11 +329,6 @@ const styles = StyleSheet.create({
     color: "#be123c",
     fontWeight: "700",
     fontSize: 12,
-  },
-  addPlayerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
   },
   addPlayerRowCompact: {
     flexDirection: "row",

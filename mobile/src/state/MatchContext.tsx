@@ -1,0 +1,88 @@
+import React, { createContext, useContext, useMemo, useState } from "react";
+import { DEFAULT_SETTINGS } from "../game/settings";
+import { addNextTeam, DEFAULT_TEAM_IDS } from "../game/teams";
+import type { MatchResult, MatchSettings, MatchSetup } from "../game/types";
+
+interface MatchContextValue {
+  setup: MatchSetup;
+  words: string[];
+  result: MatchResult | null;
+  addPlayer: (name: string, team: number) => void;
+  removePlayer: (playerId: string) => void;
+  addTeam: () => void;
+  removeTeam: (teamId: number) => void;
+  saveSettings: (settings: MatchSettings) => void;
+  setWords: (words: string[]) => void;
+  setResult: (result: MatchResult) => void;
+  reset: () => void;
+}
+
+const INITIAL_SETUP: MatchSetup = {
+  players: [],
+  teamIds: DEFAULT_TEAM_IDS,
+  settings: DEFAULT_SETTINGS,
+};
+
+const MatchContext = createContext<MatchContextValue | null>(null);
+
+const createPlayerId = () =>
+  `${Date.now()}_${Math.random().toString(16).slice(2, 8)}`;
+
+/** Datos de la partida que comparten las pantallas. Solo viven en memoria. */
+export function MatchProvider({ children }: { children: React.ReactNode }) {
+  const [setup, setSetup] = useState(INITIAL_SETUP);
+  const [words, setWords] = useState<string[]>([]);
+  const [result, setResult] = useState<MatchResult | null>(null);
+
+  const value = useMemo<MatchContextValue>(
+    () => ({
+      setup,
+      words,
+      result,
+      addPlayer: (name, team) => {
+        const player = { id: createPlayerId(), name, team };
+        setSetup((previous) => ({
+          ...previous,
+          players: [...previous.players, player],
+        }));
+      },
+      removePlayer: (playerId) =>
+        setSetup((previous) => ({
+          ...previous,
+          players: previous.players.filter(({ id }) => id !== playerId),
+        })),
+      addTeam: () =>
+        setSetup((previous) => ({
+          ...previous,
+          teamIds: addNextTeam(previous.teamIds),
+        })),
+      removeTeam: (teamId) =>
+        setSetup((previous) => ({
+          ...previous,
+          teamIds: previous.teamIds.filter((id) => id !== teamId),
+        })),
+      saveSettings: (settings) =>
+        setSetup((previous) => ({ ...previous, settings })),
+      setWords,
+      setResult,
+      reset: () => {
+        setSetup(INITIAL_SETUP);
+        setWords([]);
+        setResult(null);
+      },
+    }),
+    [setup, words, result],
+  );
+
+  return (
+    <MatchContext.Provider value={value}>{children}</MatchContext.Provider>
+  );
+}
+
+export function useMatch(): MatchContextValue {
+  const value = useContext(MatchContext);
+  if (!value) {
+    throw new Error("useMatch debe usarse dentro de MatchProvider");
+  }
+  return value;
+}
