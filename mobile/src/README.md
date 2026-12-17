@@ -18,6 +18,8 @@ src/
 
 - `game/wordBank.ts` contiene las palabras que sugiere la app y `game/suggestions.ts` elige cuál. Las ya jugadas se guardan con `usedWordsStorage.ts`.
 
+- `hooks/useReviewRequest.ts` pide la valoración con la ventana de la tienda tras la tercera partida terminada y, después, cada diez.
+
 ## Comprobaciones
 
 ```bash
