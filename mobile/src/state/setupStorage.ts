@@ -10,7 +10,7 @@ import type { MatchSettings, MatchSetup, Player } from "../game/types";
 
 const STORAGE_KEY = "querule.setup.v1";
 
-const asRecord = (value: unknown): Record<string, unknown> =>
+export const asRecord = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === "object"
     ? (value as Record<string, unknown>)
     : {};
@@ -69,16 +69,20 @@ const parseSettings = (value: unknown): MatchSettings => {
 };
 
 /** Descarta lo que no sea válido, por si cambia el formato entre versiones. */
+export const parseSetupData = (value: unknown): MatchSetup => {
+  const saved = asRecord(value);
+  const teamIds = parseTeamIds(saved.teamIds);
+  return {
+    teamIds,
+    players: parsePlayers(saved.players, teamIds),
+    settings: parseSettings(saved.settings),
+  };
+};
+
 export const parseSetup = (json: string | null): MatchSetup | null => {
   if (json === null) return null;
   try {
-    const saved = asRecord(JSON.parse(json));
-    const teamIds = parseTeamIds(saved.teamIds);
-    return {
-      teamIds,
-      players: parsePlayers(saved.players, teamIds),
-      settings: parseSettings(saved.settings),
-    };
+    return parseSetupData(JSON.parse(json));
   } catch {
     return null;
   }

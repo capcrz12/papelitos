@@ -125,7 +125,7 @@ export default function TeamsScreen() {
   const confirmClearPlayers = () =>
     Alert.alert(
       "Borrar jugadores",
-      "Se borrarán todos los nombres y los equipos guardados en este dispositivo.",
+      "Se borrarán los nombres, los equipos y la partida a medias que haya en este dispositivo.",
       [
         { text: "Cancelar", style: "cancel" },
         {

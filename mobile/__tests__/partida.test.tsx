@@ -25,6 +25,13 @@ const addPlayer = (teamIndex: number, name: string) => {
   fireEvent(input, "submitEditing");
 };
 
+/** Simula que la app pasa a segundo plano. `AppState` ya está simulado. */
+const leaveApp = () => {
+  const { calls } = jest.mocked(AppState.addEventListener).mock;
+  const listeners = calls.filter(([type]) => type === "change");
+  act(() => listeners[listeners.length - 1][1]("background"));
+};
+
 /** Deja terminar las lecturas y escrituras pendientes. */
 const finishStorage = () => act(async () => {});
 
@@ -36,7 +43,7 @@ const openApp = async (initialUrl = "/") => {
 /** Va de la portada a la carga de palabras con dos equipos de dos. */
 const createMatch = async () => {
   await openApp();
-  press("Crear partida");
+  press("Jugar");
   ["Ana", "Beto"].forEach((name) => addPlayer(0, name));
   ["Carla", "Dani"].forEach((name) => addPlayer(1, name));
   press("Comenzar partida");
@@ -87,6 +94,8 @@ it("juega una partida completa hasta el resultado", async () => {
   }
 
   expect(getPathname()).toBe("/final-results");
+  await finishStorage();
+  expect(await AsyncStorage.getItem("querule.match.v1")).toBeNull();
   expect(screen.getByText("Empate")).toBeTruthy();
 
   press("Revancha");
@@ -98,7 +107,7 @@ it("juega una partida completa hasta el resultado", async () => {
 it("reparte al azar a jugadores apuntados en un solo equipo", async () => {
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openApp();
-  press("Crear partida");
+  press("Jugar");
   ["Ana", "Beto", "Carla"].forEach((name) => addPlayer(0, name));
   press("Equipos al azar");
   expect(alert).toHaveBeenCalledWith("Faltan jugadores", expect.any(String));
@@ -140,6 +149,29 @@ it("un doble toque solo cuenta un acierto", async () => {
   wait(400);
   press("Correcto");
   expect(screen.getByText("Aciertos en la ronda: 2")).toBeTruthy();
+});
+
+it("continúa una partida a medias después de cerrar la app", async () => {
+  await createMatch();
+  submitAllWords();
+  press("Listo");
+  startTurn();
+  press("Correcto");
+  wait(5000);
+  leaveApp();
+  await finishStorage();
+  screen.unmount();
+
+  await openApp();
+  expect(screen.getByText("Ronda 1: Descripción · Turno de Ana")).toBeTruthy();
+  press("Continuar");
+  expect(getPathname()).toBe("/game");
+  expect(screen.getByText("En pausa")).toBeTruthy();
+  expect(screen.getByText("25s")).toBeTruthy();
+
+  press("Continuar");
+  wait(25100);
+  expect(screen.getByText("Ana acertó 1 palabra en su turno.")).toBeTruthy();
 });
 
 it("no suena ni vibra si se desactiva en los ajustes", async () => {
@@ -189,14 +221,12 @@ it("la pausa oculta la palabra y detiene el tiempo", async () => {
 
 it("se pausa sola al dejar la aplicación o al intentar salir", async () => {
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-  const listen = jest.spyOn(AppState, "addEventListener");
   await createMatch();
   submitAllWords();
   press("Listo");
   startTurn();
 
-  const onChange = listen.mock.calls.filter(([type]) => type === "change");
-  act(() => onChange[onChange.length - 1][1]("background"));
+  leaveApp();
   expect(screen.getByText("En pausa")).toBeTruthy();
 
   press("Continuar");
@@ -204,7 +234,6 @@ it("se pausa sola al dejar la aplicación o al intentar salir", async () => {
   expect(alert).toHaveBeenCalled();
   expect(screen.getByText("En pausa")).toBeTruthy();
   alert.mockRestore();
-  listen.mockRestore();
 });
 
 it("no acepta una palabra que ya escribió otro jugador", async () => {
@@ -243,11 +272,11 @@ it("recuerda los jugadores al volver a abrir la app y permite borrarlos", async 
     await finishStorage();
     screen.unmount();
     await openApp();
-    press("Crear partida");
+    press("Jugar");
   };
 
   await openApp();
-  press("Crear partida");
+  press("Jugar");
   addPlayer(0, "Ana");
   addPlayer(1, "Carla");
 

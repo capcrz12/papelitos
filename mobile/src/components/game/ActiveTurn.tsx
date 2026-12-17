@@ -24,6 +24,8 @@ interface ActiveTurnProps {
   team: Team;
   roundScore: number;
   seconds: number;
+  /** Menor que `seconds` al continuar un turno guardado. */
+  initialTimeLeft: number;
   skipsLeft: number | null;
   skipDisabled: boolean;
   paused: boolean;
@@ -34,6 +36,7 @@ interface ActiveTurnProps {
   /** Se llama una vez por turno, cuando queda poco tiempo. */
   onUrgent: () => void;
   onTimeout: () => void;
+  onTick: (timeLeft: number) => void;
 }
 
 export function ActiveTurn({
@@ -42,6 +45,7 @@ export function ActiveTurn({
   team,
   roundScore,
   seconds,
+  initialTimeLeft,
   skipsLeft,
   skipDisabled,
   paused,
@@ -51,16 +55,22 @@ export function ActiveTurn({
   onSkip,
   onUrgent,
   onTimeout,
+  onTick,
 }: ActiveTurnProps) {
-  const timeLeft = useTurnTimer(seconds, paused, onTimeout);
+  const timeLeft = useTurnTimer(initialTimeLeft, paused, onTimeout);
   const { width } = useWindowDimensions();
   const fontSize = getWordFontSize(word, width - WORD_HORIZONTAL_SPACE);
   const isUrgent = timeLeft <= URGENT_SECONDS;
 
   const onUrgentRef = useRef(onUrgent);
+  const urgentNotifiedRef = useRef(false);
   useEffect(() => {
-    if (isUrgent) onUrgentRef.current();
-  }, [isUrgent]);
+    if (!isUrgent || paused || urgentNotifiedRef.current) return;
+    urgentNotifiedRef.current = true;
+    onUrgentRef.current();
+  }, [isUrgent, paused]);
+
+  useEffect(() => onTick(timeLeft), [onTick, timeLeft]);
 
   return (
     <View style={styles.screen}>

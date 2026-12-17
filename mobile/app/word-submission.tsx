@@ -25,7 +25,7 @@ import { useMatch } from "../src/state/MatchContext";
 export default function WordSubmissionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setup, setWords } = useMatch();
+  const { setup, startMatch } = useMatch();
   const { players } = setup;
   const { wordsPerPlayer } = setup.settings;
 
@@ -74,7 +74,7 @@ export default function WordSubmissionScreen() {
     if (isLastPlayer) {
       setIsPreparingGame(true);
       setTimeout(() => {
-        setWords(nextAllWords);
+        startMatch(nextAllWords);
         allowExit();
         router.replace("/game");
       }, 700);
