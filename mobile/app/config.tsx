@@ -56,7 +56,7 @@ export default function ConfigScreen() {
 
   return (
     <GradientScreen>
-      <ScreenHeader title="Configurar partida" subtitle="Ajustes rapidos" />
+      <ScreenHeader title="Configurar partida" subtitle="Ajustes rápidos" />
 
       <ScrollView style={styles.content}>
         <View style={styles.card}>

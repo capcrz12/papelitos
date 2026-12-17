@@ -77,7 +77,7 @@ export default function FinalResultsScreen() {
         </MotiView>
 
         <View style={styles.statsCard}>
-          <Text style={styles.sectionTitle}>Estadisticas por equipo</Text>
+          <Text style={styles.sectionTitle}>Estadísticas por equipo</Text>
           <View style={styles.teamRow}>
             {teamIds.map((teamId) => (
               <View key={`team-box-${teamId}`} style={styles.teamBox}>

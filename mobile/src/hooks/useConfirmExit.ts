@@ -3,6 +3,7 @@ import { Alert } from "react-native";
 import { useNavigation } from "expo-router";
 
 interface ConfirmExitOptions {
+  enabled: boolean;
   title: string;
   message: string;
   cancelLabel: string;
@@ -13,6 +14,7 @@ interface ConfirmExitOptions {
  * navegando. Devuelve una función que autoriza la siguiente salida sin avisar.
  */
 export function useConfirmExit({
+  enabled,
   title,
   message,
   cancelLabel,
@@ -23,7 +25,7 @@ export function useConfirmExit({
   useEffect(
     () =>
       navigation.addListener("beforeRemove", (event) => {
-        if (allowedRef.current) return;
+        if (!enabled || allowedRef.current) return;
 
         event.preventDefault();
         Alert.alert(title, message, [
@@ -38,7 +40,7 @@ export function useConfirmExit({
           },
         ]);
       }),
-    [navigation, title, message, cancelLabel],
+    [navigation, enabled, title, message, cancelLabel],
   );
 
   return useCallback(() => {

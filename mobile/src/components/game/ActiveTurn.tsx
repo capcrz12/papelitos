@@ -1,9 +1,18 @@
 import React, { useEffect, useRef } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { AnimatePresence, MotiView } from "moti";
 import { useTurnTimer } from "../../hooks/useTurnTimer";
+import { getWordFontSize } from "./getWordFontSize";
 
 const URGENT_SECONDS = 10;
+/** Márgenes de la pantalla y de la tarjeta a ambos lados de la palabra. */
+const WORD_HORIZONTAL_SPACE = 2 * (16 + 26);
 
 interface ActiveTurnProps {
   word: string;
@@ -30,6 +39,8 @@ export function ActiveTurn({
   onTimeout,
 }: ActiveTurnProps) {
   const timeLeft = useTurnTimer(seconds, onTimeout);
+  const { width } = useWindowDimensions();
+  const fontSize = getWordFontSize(word, width - WORD_HORIZONTAL_SPACE);
   const isUrgent = timeLeft <= URGENT_SECONDS;
 
   const onUrgentRef = useRef(onUrgent);
@@ -81,7 +92,12 @@ export function ActiveTurn({
             transition={{ type: "timing", duration: 240 }}
             style={styles.wordContent}
           >
-            <Text style={styles.wordText}>{word}</Text>
+            <Text
+              style={[styles.wordText, { fontSize }]}
+              maxFontSizeMultiplier={1}
+            >
+              {word}
+            </Text>
           </MotiView>
         </AnimatePresence>
       </View>
@@ -202,7 +218,6 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   wordText: {
-    fontSize: 42,
     color: "#1f2937",
     fontWeight: "800",
     textAlign: "center",
