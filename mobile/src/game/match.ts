@@ -21,6 +21,8 @@ export interface MatchState {
   words: string[];
   enabledRounds: number[];
   phase: MatchPhase;
+  /** Solo puede ser `true` durante un turno. */
+  paused: boolean;
   roundIndex: number;
   currentTeamId: number;
   /** Turnos jugados por cada equipo; decide a qué jugador le toca. */
@@ -45,7 +47,9 @@ export type MatchAction =
   | { type: "startTurn" }
   | { type: "correct" }
   | { type: "skip" }
-  | { type: "timeout" };
+  | { type: "timeout" }
+  | { type: "pause" }
+  | { type: "resume" };
 
 const increment = <K extends string | number>(
   scores: Record<K, number>,
@@ -73,6 +77,7 @@ export const createMatch = ({
   words,
   enabledRounds: getEnabledRounds(setup.settings.rounds),
   phase: "roundIntro",
+  paused: false,
   roundIndex: 0,
   currentTeamId: setup.teamIds[0],
   turnsPlayed: zeroScores(setup.teamIds),
@@ -95,9 +100,12 @@ export const getCurrentPlayer = (state: MatchState): Player | undefined => {
   return players[state.turnsPlayed[state.currentTeamId] % players.length];
 };
 
+const isPlaying = (state: MatchState): boolean =>
+  state.phase === "turn" && !state.paused;
+
 /** Con una sola palabra no hay otra a la que pasar, así que no se gasta pase. */
 export const canSkip = (state: MatchState): boolean =>
-  state.phase === "turn" &&
+  isPlaying(state) &&
   state.queue.length > 1 &&
   (state.skipsLeft === null || state.skipsLeft > 0);
 
@@ -229,10 +237,16 @@ export const matchReducer = (
     case "startTurn":
       return state.phase === "countdown" ? { ...state, phase: "turn" } : state;
     case "correct":
-      return state.phase === "turn" ? scoreWord(state) : state;
+      return isPlaying(state) ? scoreWord(state) : state;
     case "skip":
       return canSkip(state) ? skipWord(state) : state;
     case "timeout":
-      return state.phase === "turn" ? endTurn(state) : state;
+      return isPlaying(state) ? endTurn(state) : state;
+    case "pause":
+      // En la cuenta atrás aún no ha empezado el turno: basta con cancelarla.
+      if (state.phase === "countdown") return { ...state, phase: "ready" };
+      return isPlaying(state) ? { ...state, paused: true } : state;
+    case "resume":
+      return state.paused ? { ...state, paused: false } : state;
   }
 };
