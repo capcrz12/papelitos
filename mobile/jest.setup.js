@@ -16,3 +16,7 @@ jest.mock("expo-audio", () => ({
 
 // Los iconos cargan su fuente de forma asíncrona.
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+);
