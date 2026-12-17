@@ -1,3 +1,4 @@
+import { shuffle, type Random } from "./random";
 import type { Player } from "./types";
 
 export interface Team {
@@ -79,3 +80,19 @@ export const getTeamsWithFewPlayers = (
   teamIds.filter(
     (teamId) => getTeamPlayers(players, teamId).length < MIN_PLAYERS_PER_TEAM,
   );
+
+/**
+ * Reparte a los jugadores al azar en equipos que difieren como mucho en uno.
+ * También se sortea a qué equipos les toca un jugador más.
+ */
+export const assignRandomTeams = (
+  players: Player[],
+  teamIds: number[],
+  random: Random = Math.random,
+): Player[] => {
+  const teams = shuffle(teamIds, random);
+  return shuffle(players, random).map((player, index) => ({
+    ...player,
+    team: teams[index % teams.length],
+  }));
+};

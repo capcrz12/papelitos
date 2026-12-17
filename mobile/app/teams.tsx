@@ -40,7 +40,8 @@ const animateNextLayout = () =>
 export default function TeamsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setup, addPlayer, removePlayer, addTeam, removeTeam } = useMatch();
+  const { setup, addPlayer, removePlayer, addTeam, removeTeam, shuffleTeams } =
+    useMatch();
   const { players, teamIds, settings } = setup;
 
   const [draftNames, setDraftNames] = useState<Record<number, string>>({});
@@ -85,6 +86,20 @@ export default function TeamsScreen() {
       return;
     }
     removeTeam(teamId);
+  };
+
+  const handleShuffleTeams = () => {
+    const required = teamIds.length * MIN_PLAYERS_PER_TEAM;
+    if (players.length < required) {
+      Alert.alert(
+        "Faltan jugadores",
+        `Para repartir ${teamIds.length} equipos necesitas al menos ${required} jugadores. Puedes añadirlos todos en el mismo equipo.`,
+      );
+      return;
+    }
+
+    animateNextLayout();
+    shuffleTeams();
   };
 
   const submitPlayer = (teamId: number) => {
@@ -220,9 +235,19 @@ export default function TeamsScreen() {
           );
         })}
 
-        <TouchableOpacity style={styles.addTeamCta} onPress={handleAddTeam}>
-          <Text style={styles.addTeamCtaText}>+ Agregar equipo</Text>
-        </TouchableOpacity>
+        <View style={styles.teamActions}>
+          <TouchableOpacity style={styles.teamAction} onPress={handleAddTeam}>
+            <Ionicons name="add" size={18} color="#0f172a" />
+            <Text style={styles.teamActionText}>Agregar equipo</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.teamAction}
+            onPress={handleShuffleTeams}
+          >
+            <Ionicons name="shuffle" size={18} color="#0f172a" />
+            <Text style={styles.teamActionText}>Equipos al azar</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
@@ -382,16 +407,24 @@ const styles = StyleSheet.create({
     color: "#0f172a",
     fontWeight: "700",
   },
-  addTeamCta: {
+  teamActions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 4,
+  },
+  teamAction: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "#cbd5e1",
     backgroundColor: "rgba(255,255,255,0.84)",
     paddingVertical: 14,
     alignItems: "center",
-    marginTop: 4,
   },
-  addTeamCtaText: {
+  teamActionText: {
     color: "#0f172a",
     fontWeight: "800",
   },

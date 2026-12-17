@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS } from "../game/settings";
-import { addNextTeam, DEFAULT_TEAM_IDS } from "../game/teams";
+import {
+  addNextTeam,
+  assignRandomTeams,
+  DEFAULT_TEAM_IDS,
+} from "../game/teams";
 import type { MatchResult, MatchSettings, MatchSetup } from "../game/types";
 
 interface MatchContextValue {
@@ -11,6 +15,7 @@ interface MatchContextValue {
   removePlayer: (playerId: string) => void;
   addTeam: () => void;
   removeTeam: (teamId: number) => void;
+  shuffleTeams: () => void;
   saveSettings: (settings: MatchSettings) => void;
   setWords: (words: string[]) => void;
   setResult: (result: MatchResult) => void;
@@ -60,6 +65,11 @@ export function MatchProvider({ children }: { children: React.ReactNode }) {
         setSetup((previous) => ({
           ...previous,
           teamIds: previous.teamIds.filter((id) => id !== teamId),
+        })),
+      shuffleTeams: () =>
+        setSetup((previous) => ({
+          ...previous,
+          players: assignRandomTeams(previous.players, previous.teamIds),
         })),
       saveSettings: (settings) =>
         setSetup((previous) => ({ ...previous, settings })),

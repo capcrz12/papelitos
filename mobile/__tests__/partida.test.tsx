@@ -72,6 +72,24 @@ it("juega una partida completa hasta el resultado", () => {
   expect(screen.getByText("Ana")).toBeTruthy();
 });
 
+it("reparte al azar a jugadores apuntados en un solo equipo", () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  renderRouter("./app");
+  press("Crear partida");
+  ["Ana", "Beto", "Carla"].forEach((name) => addPlayer(0, name));
+  press("Equipos al azar");
+  expect(alert).toHaveBeenCalledWith("Faltan jugadores", expect.any(String));
+  expect(screen.getByText("3 jugadores")).toBeTruthy();
+
+  addPlayer(0, "Dani");
+  press("Equipos al azar");
+  expect(screen.getAllByText("2 jugadores")).toHaveLength(2);
+  press("Comenzar partida");
+  wait(1000);
+  expect(getPathname()).toBe("/word-submission");
+  alert.mockRestore();
+});
+
 it("cede el turno al acabar el tiempo", () => {
   createMatch();
   submitAllWords();
