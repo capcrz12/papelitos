@@ -11,7 +11,6 @@ import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Button, GradientScreen } from "../src/components";
 import { ROUNDS } from "../src/game/rounds";
-import { useMatch } from "../src/state/MatchContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const STEPS = [
@@ -35,7 +34,6 @@ const STEPS = [
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { reset } = useMatch();
   const { width } = useWindowDimensions();
   const isCompact = width < 390;
   const insets = useSafeAreaInsets();
@@ -63,11 +61,6 @@ export default function HomeScreen() {
       }),
     ]).start();
   }, []);
-
-  const createMatch = () => {
-    reset();
-    router.push("/teams");
-  };
 
   return (
     <GradientScreen>
@@ -255,7 +248,7 @@ export default function HomeScreen() {
       <View style={[styles.floatingCtaWrap, { bottom: insets.bottom + 16 }]}>
         <Button
           title="Crear partida"
-          onPress={createMatch}
+          onPress={() => router.push("/teams")}
           variant="primary"
           size="large"
           style={styles.ctaButton}

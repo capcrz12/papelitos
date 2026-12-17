@@ -40,8 +40,15 @@ const animateNextLayout = () =>
 export default function TeamsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setup, addPlayer, removePlayer, addTeam, removeTeam, shuffleTeams } =
-    useMatch();
+  const {
+    setup,
+    addPlayer,
+    removePlayer,
+    addTeam,
+    removeTeam,
+    shuffleTeams,
+    clearPlayers,
+  } = useMatch();
   const { players, teamIds, settings } = setup;
 
   const [draftNames, setDraftNames] = useState<Record<number, string>>({});
@@ -118,6 +125,23 @@ export default function TeamsScreen() {
     animateNextLayout();
     removePlayer(playerId);
   };
+
+  const confirmClearPlayers = () =>
+    Alert.alert(
+      "Borrar jugadores",
+      "Se borrarán todos los nombres y los equipos guardados en este dispositivo.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Borrar",
+          style: "destructive",
+          onPress: () => {
+            animateNextLayout();
+            clearPlayers();
+          },
+        },
+      ],
+    );
 
   const startMatch = () => {
     const incompleteTeams = getTeamsWithFewPlayers(players, teamIds);
@@ -248,6 +272,15 @@ export default function TeamsScreen() {
             <Text style={styles.teamActionText}>Equipos al azar</Text>
           </TouchableOpacity>
         </View>
+
+        {players.length > 0 && (
+          <TouchableOpacity
+            style={styles.clearPlayers}
+            onPress={confirmClearPlayers}
+          >
+            <Text style={styles.clearPlayersText}>Borrar jugadores</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
@@ -405,6 +438,15 @@ const styles = StyleSheet.create({
   },
   playerChipText: {
     color: "#0f172a",
+    fontWeight: "700",
+  },
+  clearPlayers: {
+    alignSelf: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  clearPlayersText: {
+    color: "#be123c",
     fontWeight: "700",
   },
   teamActions: {

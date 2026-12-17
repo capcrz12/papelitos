@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen, ScreenHeader } from "../src/components";
 
 // Mantener sincronizado con privacy-policy.md y privacy-policy.html
-const LAST_UPDATE = "16 de diciembre de 2026";
+const LAST_UPDATE = "17 de diciembre de 2026";
 
 const SECTIONS = [
   {
@@ -14,7 +14,7 @@ const SECTIONS = [
   },
   {
     title: "Datos de la partida",
-    text: "Los nombres de jugadores y equipos, las palabras y las puntuaciones que introduces se usan solo para jugar. Se mantienen temporalmente en la memoria del dispositivo: la aplicación no los guarda de forma permanente ni los envía a ningún servidor.",
+    text: "Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Puedes borrar los nombres y los equipos con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación. Las palabras y las puntuaciones no se guardan: se pierden al cerrar la aplicación.",
   },
   {
     title: "Permisos",
