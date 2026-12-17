@@ -1,5 +1,5 @@
 import { seededRandom, shuffle } from "../random";
-import { getWinners, sortByScore } from "../results";
+import { getRanking, getWinners, sortByScore } from "../results";
 import { getEnabledRounds } from "../rounds";
 import {
   addNextTeam,
@@ -103,6 +103,23 @@ describe("resultado", () => {
         [1, 2],
       ).teamIds,
     ).toEqual([1, 2]);
+  });
+
+  it("clasifica por rondas y aciertos, y comparte puesto en los empates", () => {
+    expect(
+      getRanking(
+        {
+          roundWins: { 1: 1, 2: 2, 3: 1, 4: 0 },
+          teamScores: { 1: 5, 2: 3, 3: 5, 4: 9 },
+        },
+        [1, 2, 3, 4],
+      ),
+    ).toEqual([
+      { teamId: 2, position: 1 },
+      { teamId: 1, position: 2 },
+      { teamId: 3, position: 2 },
+      { teamId: 4, position: 4 },
+    ]);
   });
 
   it("ordena a los jugadores por aciertos", () => {
