@@ -12,6 +12,10 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ title: "QueRule" }} />
             <Stack.Screen name="teams" options={{ title: "Jugadores" }} />
             <Stack.Screen name="config" options={{ title: "Configurar" }} />
+            <Stack.Screen
+              name="how-to-play"
+              options={{ title: "Cómo se juega" }}
+            />
             <Stack.Screen name="privacy" options={{ title: "Privacidad" }} />
             <Stack.Screen
               name="word-submission"

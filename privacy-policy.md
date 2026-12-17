@@ -8,7 +8,7 @@ QueRule es un juego que funciona por completo en tu dispositivo. No tiene cuenta
 
 ## 2. Datos de la partida
 
-Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Puedes borrar los nombres y los equipos con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación. Las palabras y las puntuaciones no se guardan: se pierden al cerrar la aplicación.
+Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Si dejas una partida a medias, también se guardan sus palabras y puntuaciones para que puedas continuarla, y se borran al terminarla o al sustituirla por otra. Puedes borrar los nombres, los equipos y la partida a medias con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación.
 
 ## 3. Permisos
 

@@ -4,5 +4,6 @@ export { Input } from "./Input";
 export { LoadingOverlay } from "./LoadingOverlay";
 export { ModeOption } from "./ModeOption";
 export { OptionGroup } from "./OptionGroup";
+export { PaperSlips } from "./PaperSlips";
 export { ScreenHeader } from "./ScreenHeader";
 export { SwitchRow } from "./SwitchRow";
