@@ -73,7 +73,10 @@ it("juega una partida completa hasta el resultado", async () => {
     expect(screen.getByText(`Ronda ${round}`)).toBeTruthy();
     press("Listo");
     startTurn();
-    for (let word = 0; word < 12; word += 1) press("Correcto");
+    for (let word = 0; word < 12; word += 1) {
+      press("Correcto");
+      wait(400);
+    }
   }
 
   expect(getPathname()).toBe("/final-results");
@@ -114,6 +117,21 @@ it("cede el turno al acabar el tiempo", async () => {
 
   expect(screen.getByText("Ana acertó 1 palabra en su turno.")).toBeTruthy();
   expect(screen.getByText("Carla")).toBeTruthy();
+});
+
+it("un doble toque solo cuenta un acierto", async () => {
+  await createMatch();
+  submitAllWords();
+  press("Listo");
+  startTurn();
+  press("Correcto");
+  wait(100);
+  press("Correcto");
+  expect(screen.getByText("Aciertos en la ronda: 1")).toBeTruthy();
+
+  wait(400);
+  press("Correcto");
+  expect(screen.getByText("Aciertos en la ronda: 2")).toBeTruthy();
 });
 
 it("la pausa oculta la palabra y detiene el tiempo", async () => {

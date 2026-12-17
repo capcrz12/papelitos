@@ -8,9 +8,11 @@ import {
 } from "react-native";
 import { AnimatePresence, MotiView } from "moti";
 import { Ionicons } from "@expo/vector-icons";
-import { Button } from "../Button";
+import type { Team } from "../../game/teams";
 import { useTurnTimer } from "../../hooks/useTurnTimer";
+import { Button } from "../Button";
 import { getWordFontSize } from "./getWordFontSize";
+import { TimeBar } from "./TimeBar";
 
 const URGENT_SECONDS = 10;
 /** Márgenes de la pantalla y de la tarjeta a ambos lados de la palabra. */
@@ -18,6 +20,8 @@ const WORD_HORIZONTAL_SPACE = 2 * (16 + 26);
 
 interface ActiveTurnProps {
   word: string;
+  playerName: string;
+  team: Team;
   roundScore: number;
   seconds: number;
   skipsLeft: number | null;
@@ -34,6 +38,8 @@ interface ActiveTurnProps {
 
 export function ActiveTurn({
   word,
+  playerName,
+  team,
   roundScore,
   seconds,
   skipsLeft,
@@ -57,38 +63,17 @@ export function ActiveTurn({
   }, [isUrgent]);
 
   return (
-    <View style={styles.activeTurnScreen}>
-      <View style={styles.activeHudRow}>
-        <MotiView
-          from={{ opacity: 0, translateY: -10 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 260 }}
-          style={styles.activeScorePill}
-        >
-          <Text style={styles.activeScoreLabel}>Aciertos</Text>
-          <Text style={styles.activeScoreValue}>{roundScore}</Text>
-        </MotiView>
-
-        <MotiView
-          from={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: isUrgent ? 1.04 : 1 }}
-          transition={{ type: "timing", duration: 220 }}
-          style={[
-            styles.activeTimerPill,
-            isUrgent && styles.activeTimerPillUrgent,
-          ]}
-        >
-          <Text style={styles.activeTimerLabel}>Tiempo</Text>
+    <View style={styles.screen}>
+      <View style={styles.hud}>
+        <View style={styles.identity}>
           <Text
-            style={[
-              styles.activeTimerValue,
-              isUrgent && styles.activeTimerValueUrgent,
-            ]}
+            style={[styles.playerName, { color: team.textColor }]}
+            numberOfLines={1}
           >
-            {timeLeft}s
+            {playerName}
           </Text>
-        </MotiView>
-
+          <Text style={styles.score}>Aciertos en la ronda: {roundScore}</Text>
+        </View>
         {!paused && (
           <TouchableOpacity
             style={styles.pauseButton}
@@ -101,9 +86,17 @@ export function ActiveTurn({
         )}
       </View>
 
+      <TimeBar
+        timeLeft={timeLeft}
+        seconds={seconds}
+        color={team.dot}
+        urgent={isUrgent}
+        paused={paused}
+      />
+
       {paused ? (
-        <View style={styles.activeWordStage}>
-          <View style={[styles.wordContent, styles.pausedCard]}>
+        <View style={styles.stage}>
+          <View style={[styles.card, styles.pausedCard]}>
             <Text style={styles.pausedTitle}>En pausa</Text>
             <Text style={styles.pausedHint}>
               La palabra está oculta y el tiempo, parado.
@@ -113,7 +106,7 @@ export function ActiveTurn({
         </View>
       ) : (
         <>
-          <View style={styles.activeWordStage}>
+          <View style={styles.stage}>
             <AnimatePresence>
               <MotiView
                 key={word}
@@ -121,10 +114,10 @@ export function ActiveTurn({
                 animate={{ opacity: 1, scale: 1, translateY: 0 }}
                 exit={{ opacity: 0, scale: 0.9, translateY: -18 }}
                 transition={{ type: "timing", duration: 240 }}
-                style={styles.wordContent}
+                style={styles.card}
               >
                 <Text
-                  style={[styles.wordText, { fontSize }]}
+                  style={[styles.word, { fontSize }]}
                   maxFontSizeMultiplier={1}
                 >
                   {word}
@@ -133,25 +126,25 @@ export function ActiveTurn({
             </AnimatePresence>
           </View>
 
-          <View style={styles.activeActionsDock}>
+          <View style={styles.actions}>
             <TouchableOpacity
               style={[
-                styles.actionButton,
-                styles.skipButton,
-                skipDisabled && styles.actionButtonDisabled,
+                styles.action,
+                styles.skip,
+                skipDisabled && styles.disabled,
               ]}
               onPress={onSkip}
               disabled={skipDisabled}
             >
-              <Text style={styles.actionButtonText}>
+              <Text style={styles.skipText}>
                 {skipsLeft === null ? "Pasar" : `Pasar (${skipsLeft})`}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.actionButton, styles.correctButton]}
+              style={[styles.action, styles.correct]}
               onPress={onCorrect}
             >
-              <Text style={styles.actionButtonText}>Correcto</Text>
+              <Text style={styles.correctText}>Correcto</Text>
             </TouchableOpacity>
           </View>
         </>
@@ -161,81 +154,60 @@ export function ActiveTurn({
 }
 
 const styles = StyleSheet.create({
-  activeTurnScreen: {
+  screen: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 28,
+    gap: 16,
   },
-  activeHudRow: {
-    width: "100%",
+  hud: {
+    minHeight: 56,
     flexDirection: "row",
-    alignItems: "stretch",
+    alignItems: "center",
     gap: 12,
   },
-  activeScorePill: {
+  identity: {
     flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 24,
-    backgroundColor: "rgba(255, 255, 255, 0.82)",
-    borderWidth: 1,
-    borderColor: "#fed7aa",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
   },
-  activeScoreLabel: {
-    color: "#9a3412",
-    fontSize: 12,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-  },
-  activeScoreValue: {
-    color: "#111827",
-    fontSize: 34,
-    fontWeight: "800",
-  },
-  activeTimerPill: {
-    minWidth: 118,
-    borderRadius: 24,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    backgroundColor: "rgba(255, 255, 255, 0.84)",
-    borderWidth: 1,
-    borderColor: "#fed7aa",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
-  },
-  activeTimerPillUrgent: {
-    backgroundColor: "rgba(239, 68, 68, 0.18)",
-    borderColor: "rgba(254, 202, 202, 0.42)",
-  },
-  activeTimerLabel: {
-    color: "#9a3412",
-    fontSize: 12,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-  },
-  activeTimerValue: {
-    color: "#111827",
-    fontSize: 34,
+  playerName: {
+    fontSize: 26,
     fontWeight: "900",
   },
-  activeTimerValueUrgent: {
-    color: "#991b1b",
+  score: {
+    color: "#374151",
+    fontSize: 15,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
   pauseButton: {
     width: 56,
-    borderRadius: 24,
-    backgroundColor: "rgba(255, 255, 255, 0.84)",
-    borderWidth: 1,
-    borderColor: "#fed7aa",
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  stage: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  card: {
+    width: "100%",
+    minHeight: 280,
+    borderRadius: 32,
+    backgroundColor: "#ffffff",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 26,
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 22,
+    elevation: 10,
+  },
+  word: {
+    color: "#1f2937",
+    fontWeight: "800",
+    textAlign: "center",
   },
   pausedCard: {
     gap: 16,
@@ -251,57 +223,36 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
-  activeWordStage: {
-    flex: 1,
-    width: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  wordContent: {
-    width: "100%",
-    minHeight: 280,
-    borderRadius: 32,
-    backgroundColor: "rgba(255, 255, 255, 0.96)",
-    borderWidth: 1,
-    borderColor: "#fed7aa",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 26,
-    shadowColor: "#7c2d12",
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-    elevation: 10,
-  },
-  wordText: {
-    color: "#1f2937",
-    fontWeight: "800",
-    textAlign: "center",
-  },
-  activeActionsDock: {
-    width: "100%",
+  actions: {
     flexDirection: "row",
     gap: 12,
     paddingBottom: 8,
   },
-  actionButton: {
-    flex: 1,
-    borderRadius: 22,
-    paddingVertical: 18,
+  action: {
+    minHeight: 84,
+    borderRadius: 24,
     alignItems: "center",
+    justifyContent: "center",
   },
-  actionButtonDisabled: {
-    opacity: 0.45,
+  skip: {
+    flex: 1,
+    backgroundColor: "#ffffff",
   },
-  skipButton: {
-    backgroundColor: "#ef4444",
-  },
-  correctButton: {
-    backgroundColor: "#22c55e",
-  },
-  actionButtonText: {
-    color: "white",
+  skipText: {
+    color: "#374151",
     fontWeight: "800",
-    fontSize: 20,
+    fontSize: 17,
+  },
+  correct: {
+    flex: 2,
+    backgroundColor: "#15803d",
+  },
+  correctText: {
+    color: "#ffffff",
+    fontWeight: "900",
+    fontSize: 26,
+  },
+  disabled: {
+    opacity: 0.45,
   },
 });

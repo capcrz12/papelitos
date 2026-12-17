@@ -11,16 +11,21 @@ import { TurnLobby } from "../src/components/game/TurnLobby";
 import {
   canSkip,
   createMatch,
+  getCurrentPlayer,
   getCurrentRoundId,
   getMatchResult,
   matchReducer,
 } from "../src/game/match";
 import { createSeed } from "../src/game/random";
+import { getTeam } from "../src/game/teams";
+import { vibrate } from "../src/hooks/haptics";
 import { useConfirmExit } from "../src/hooks/useConfirmExit";
 import { useSoundEffects } from "../src/hooks/useSoundEffects";
+import { useTapGuard } from "../src/hooks/useTapGuard";
 import { useMatch } from "../src/state/MatchContext";
 
 const COUNTDOWN_SECONDS = 3;
+const DOUBLE_TAP_MS = 350;
 
 export default function GameScreen() {
   const { setup, words } = useMatch();
@@ -50,6 +55,7 @@ function Match() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const sounds = useSoundEffects();
+  const acceptTap = useTapGuard(DOUBLE_TAP_MS);
   useKeepAwake();
   const [match, dispatch] = useReducer(matchReducer, null, () =>
     createMatch({ setup, words, seed: createSeed() }),
@@ -99,20 +105,25 @@ function Match() {
   };
 
   const markCorrect = () => {
+    if (!acceptTap()) return;
     const isLastWord = match.queue.length === 1;
     if (isLastWord) sounds.stopAll();
     void sounds.play("success");
+    vibrate.correct();
     dispatch({ type: "correct" });
   };
 
   const skip = () => {
+    if (!acceptTap()) return;
     void sounds.play("skip");
+    vibrate.skip();
     dispatch({ type: "skip" });
   };
 
   const handleTimeout = () => {
     sounds.stopAll();
     void sounds.play("ends");
+    vibrate.timeout();
     dispatch({ type: "timeout" });
   };
 
@@ -139,6 +150,8 @@ function Match() {
         return (
           <ActiveTurn
             word={match.queue[0]}
+            playerName={getCurrentPlayer(match)?.name ?? ""}
+            team={getTeam(match.currentTeamId)}
             roundScore={match.roundScores[match.currentTeamId]}
             seconds={setup.settings.timePerTurn}
             skipsLeft={match.skipsLeft}
@@ -159,6 +172,7 @@ function Match() {
 
   return (
     <GradientScreen
+      team={phase === "turn" ? getTeam(match.currentTeamId) : null}
       style={[
         styles.container,
         { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 },
