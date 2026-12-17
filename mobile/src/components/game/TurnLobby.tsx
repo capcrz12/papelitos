@@ -17,6 +17,7 @@ import { sortByScore } from "../../game/results";
 import { getRound } from "../../game/rounds";
 import { getTeam } from "../../game/teams";
 import { Button } from "../Button";
+import { ScoreTable } from "./ScoreTable";
 
 interface TurnLobbyProps {
   match: MatchState;
@@ -46,27 +47,14 @@ export function TurnLobby({ match, onStartTurn, onExit }: TurnLobbyProps) {
         </View>
       </View>
 
-      <View style={styles.scoreboardCard}>
-        <View style={styles.scoreTableHeaderRow}>
-          <Text
-            style={[styles.scoreTableHeaderText, styles.scoreTableTeamColumn]}
-          >
-            Equipo
-          </Text>
-          <Text style={styles.scoreTableHeaderText}>Aciertos</Text>
-          <Text style={styles.scoreTableHeaderText}>Rondas</Text>
-        </View>
-        {setup.teamIds.map((teamId) => (
-          <View key={teamId} style={styles.scoreTableRow}>
-            <Text
-              style={[styles.scoreTableTeamText, styles.scoreTableTeamColumn]}
-            >
-              {getTeam(teamId).name}
-            </Text>
-            <Text style={styles.scoreTableValueText}>{teamScores[teamId]}</Text>
-            <Text style={styles.scoreTableValueText}>{roundWins[teamId]}</Text>
-          </View>
-        ))}
+      <View style={styles.scores}>
+        <ScoreTable
+          teamIds={setup.teamIds}
+          columns={[
+            { title: "Aciertos", scores: teamScores },
+            { title: "Rondas", scores: roundWins },
+          ]}
+        />
       </View>
 
       <MotiView
@@ -163,55 +151,8 @@ const styles = StyleSheet.create({
     fontSize: 24,
     textAlign: "center",
   },
-  scoreboardCard: {
+  scores: {
     marginTop: 18,
-    borderRadius: 24,
-    backgroundColor: "rgba(255, 255, 255, 0.78)",
-    borderWidth: 1,
-    borderColor: "#fed7aa",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    gap: 2,
-  },
-  scoreTableHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(154, 52, 18, 0.18)",
-  },
-  scoreTableHeaderText: {
-    color: "#9a3412",
-    fontWeight: "800",
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-    flex: 0.8,
-    textAlign: "center",
-  },
-  scoreTableRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(154, 52, 18, 0.1)",
-  },
-  scoreTableTeamColumn: {
-    flex: 1.8,
-    textAlign: "left",
-  },
-  scoreTableTeamText: {
-    color: "#111827",
-    fontSize: 15,
-    fontWeight: "800",
-    paddingRight: 8,
-  },
-  scoreTableValueText: {
-    color: "#111827",
-    flex: 0.8,
-    textAlign: "center",
-    fontWeight: "700",
-    fontSize: 15,
   },
   turnCard: {
     marginTop: 18,

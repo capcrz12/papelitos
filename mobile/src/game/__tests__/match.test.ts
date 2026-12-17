@@ -3,6 +3,7 @@ import {
   formatSummary,
   getCurrentPlayer,
   getCurrentRoundId,
+  getRoundWinner,
   matchReducer,
   type MatchAction,
   type MatchState,
@@ -141,28 +142,45 @@ describe("pausa", () => {
 });
 
 describe("rondas", () => {
-  it("al acertar la última palabra da la ronda y repone las palabras", () => {
+  it("al acertar la última palabra muestra el resultado de la ronda", () => {
     const match = run(beginTurn(newMatch()), "correct", "correct", "correct");
+    expect(match.phase).toBe("roundEnd");
+    expect(getCurrentRoundId(match)).toBe(1);
+    expect(getRoundWinner(match.roundScores)).toBe(1);
+    expect(match.roundWins).toEqual({ 1: 1, 2: 0 });
+  });
+
+  it("la siguiente ronda repone las palabras y cambia de equipo", () => {
+    const match = run(
+      beginTurn(newMatch()),
+      "correct",
+      "correct",
+      "correct",
+      "nextRound",
+    );
     expect(match.phase).toBe("roundIntro");
     expect(getCurrentRoundId(match)).toBe(2);
-    expect(match.roundWins).toEqual({ 1: 1, 2: 0 });
     expect(match.roundScores).toEqual({ 1: 0, 2: 0 });
     expect(match.teamScores).toEqual({ 1: 3, 2: 0 });
     expect(sorted(match.queue)).toEqual(["luna", "mar", "sol"]);
     expect(getCurrentPlayer(match)?.name).toBe("Carla");
-    expect(formatSummary(match.summary!)).toBe("Fin de ronda 1. Gana Azul.");
+    expect(match.summary).toBeNull();
   });
 
   it("no da la ronda a nadie si hay empate", () => {
     let match = run(beginTurn(newMatch(["sol", "mar"])), "correct", "timeout");
     match = run(beginTurn(match), "correct");
+    expect(getRoundWinner(match.roundScores)).toBeNull();
     expect(match.roundWins).toEqual({ 1: 0, 2: 0 });
-    expect(formatSummary(match.summary!)).toBe("Fin de ronda 1. Empate.");
   });
 
   it("termina la partida tras la última ronda activa", () => {
     const settings = { rounds: [true, false, false, true] };
-    let match = run(beginTurn(newMatch(["sol"], settings)), "correct");
+    let match = run(
+      beginTurn(newMatch(["sol"], settings)),
+      "correct",
+      "nextRound",
+    );
     expect(getCurrentRoundId(match)).toBe(4);
     match = run(beginTurn(match), "correct");
     expect(match.phase).toBe("finished");
