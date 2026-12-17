@@ -4,12 +4,12 @@
     "slug": "QueRule",
     "version": "1.0.0",
     "sdkVersion": "54.0.0",
-    "icon": "./assets/Icon-1024.png",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
       "resizeMode": "contain",
-      "backgroundColor": "#4CAF50"
+      "backgroundColor": "#F26A4F"
     },
     "ios": {
       "supportsTablet": false,
@@ -18,8 +18,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/Icon-1024.png",
-        "backgroundColor": "#4CAF50"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F26A4F"
       },
       "package": "com.QueRule.app",
       "blockedPermissions": [
