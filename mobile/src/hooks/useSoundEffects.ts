@@ -24,7 +24,7 @@ export interface SoundEffects {
 }
 
 /** Carga los sonidos del juego y los libera al salir de la pantalla. */
-export function useSoundEffects(): SoundEffects {
+export function useSoundEffects(enabled: boolean): SoundEffects {
   const playersRef = useRef<Partial<Record<SoundName, AudioPlayer>>>({});
   const pausedRef = useRef(new Set<AudioPlayer>());
 
@@ -48,6 +48,7 @@ export function useSoundEffects(): SoundEffects {
   return useMemo(
     () => ({
       play: async (name) => {
+        if (!enabled) return;
         const player = playersRef.current[name];
         try {
           await player?.seekTo(0);
@@ -81,6 +82,6 @@ export function useSoundEffects(): SoundEffects {
         pausedRef.current.clear();
       },
     }),
-    [],
+    [enabled],
   );
 }

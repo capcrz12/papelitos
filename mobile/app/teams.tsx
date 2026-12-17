@@ -27,12 +27,8 @@ import {
   MIN_PLAYERS_PER_TEAM,
   MIN_TEAMS,
 } from "../src/game/teams";
+import { formatRules } from "../src/game/settings";
 import { useMatch } from "../src/state/MatchContext";
-
-const formatSkips = (value: number | null) =>
-  value === null
-    ? "pases ilimitados"
-    : `${value} pase${value === 1 ? "" : "s"}`;
 
 const animateNextLayout = () =>
   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -284,11 +280,7 @@ export default function TeamsScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Text style={styles.footerText}>
-          {settings.timePerTurn}s · {settings.wordsPerPlayer} palabras ·{" "}
-          {formatSkips(settings.skipsPerTurn)} ·{" "}
-          {settings.rounds.filter(Boolean).length} rondas
-        </Text>
+        <Text style={styles.footerText}>{formatRules(settings)}</Text>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>
           <Button
             title="Comenzar partida"

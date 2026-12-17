@@ -13,6 +13,8 @@ const setup = {
     skipsPerTurn: null,
     rounds: [true, false, true, false],
     showIndividualStats: true,
+    sound: false,
+    vibration: true,
   },
 };
 
