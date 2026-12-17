@@ -1,9 +1,8 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "../src/components/Button";
+import { Button, GradientScreen, ScreenHeader } from "../src/components";
 
 // Mantener sincronizado con privacy-policy.md y privacy-policy.html
 const LAST_UPDATE = "16 de diciembre de 2026";
@@ -44,16 +43,11 @@ export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <LinearGradient
-      colors={["#fff4d9", "#ffe4d6", "#f7f7ff"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.container}
-    >
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Text style={styles.title}>Política de privacidad</Text>
-        <Text style={styles.subtitle}>Última actualización: {LAST_UPDATE}</Text>
-      </View>
+    <GradientScreen>
+      <ScreenHeader
+        title="Política de privacidad"
+        subtitle={`Última actualización: ${LAST_UPDATE}`}
+      />
 
       <ScrollView
         style={styles.container}
@@ -77,29 +71,13 @@ export default function PrivacyScreen() {
           size="large"
         />
       </View>
-    </LinearGradient>
+    </GradientScreen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    paddingBottom: 16,
-    paddingHorizontal: 20,
-    backgroundColor: "rgba(255,255,255,0.86)",
-    borderBottomWidth: 1,
-    borderBottomColor: "#fed7aa",
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  subtitle: {
-    marginTop: 6,
-    color: "#6b7280",
   },
   scrollContent: {
     paddingHorizontal: 16,

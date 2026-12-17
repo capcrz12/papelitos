@@ -30,6 +30,11 @@ jobs:
         cd mobile
         npx tsc --noEmit
     
+    - name: Run tests
+      run: |
+        cd mobile
+        npm test
+    
     - name: Run linter
       run: |
         cd mobile

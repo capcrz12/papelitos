@@ -1,0 +1,86 @@
+import { seededRandom, shuffle } from "../random";
+import { getWinners, sortByScore } from "../results";
+import { getEnabledRounds } from "../rounds";
+import { addNextTeam, getTeamsWithFewPlayers } from "../teams";
+
+describe("shuffle", () => {
+  it("conserva los elementos y no modifica el original", () => {
+    const values = [1, 2, 3, 4, 5];
+    const result = shuffle(values, seededRandom(1));
+    expect([...result].sort()).toEqual(values);
+    expect(values).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("da el mismo orden con la misma semilla", () => {
+    const values = ["a", "b", "c", "d", "e", "f"];
+    expect(shuffle(values, seededRandom(3))).toEqual(
+      shuffle(values, seededRandom(3)),
+    );
+  });
+});
+
+describe("equipos", () => {
+  it("añade el primer equipo libre para no repetir color", () => {
+    expect(addNextTeam([1, 2])).toEqual([1, 2, 3]);
+    expect(addNextTeam([1, 2, 4, 5])).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("no pasa de cinco equipos", () => {
+    expect(addNextTeam([1, 2, 3, 4, 5])).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("detecta los equipos con menos de dos jugadores", () => {
+    const players = [
+      { id: "a", name: "A", team: 1 },
+      { id: "b", name: "B", team: 1 },
+      { id: "c", name: "C", team: 2 },
+    ];
+    expect(getTeamsWithFewPlayers(players, [1, 2, 3])).toEqual([2, 3]);
+  });
+});
+
+describe("rondas", () => {
+  it("siempre deja al menos una ronda", () => {
+    expect(getEnabledRounds([false, false, false, false])).toEqual([1]);
+  });
+});
+
+describe("resultado", () => {
+  it("gana quien tiene más rondas aunque acierte menos", () => {
+    expect(
+      getWinners(
+        { roundWins: { 1: 2, 2: 1 }, teamScores: { 1: 5, 2: 9 } },
+        [1, 2],
+      ),
+    ).toEqual({ teamIds: [1], usedScoreTiebreak: false });
+  });
+
+  it("desempata por aciertos", () => {
+    expect(
+      getWinners(
+        { roundWins: { 1: 1, 2: 1, 3: 0 }, teamScores: { 1: 5, 2: 6, 3: 9 } },
+        [1, 2, 3],
+      ),
+    ).toEqual({ teamIds: [2], usedScoreTiebreak: true });
+  });
+
+  it("declara empate si coinciden rondas y aciertos", () => {
+    expect(
+      getWinners(
+        { roundWins: { 1: 1, 2: 1 }, teamScores: { 1: 5, 2: 5 } },
+        [1, 2],
+      ).teamIds,
+    ).toEqual([1, 2]);
+  });
+
+  it("ordena a los jugadores por aciertos", () => {
+    const players = [
+      { id: "a", name: "A", team: 1 },
+      { id: "b", name: "B", team: 2 },
+    ];
+    expect(sortByScore(players, { b: 2 }).map(({ id }) => id)).toEqual([
+      "b",
+      "a",
+    ]);
+  });
+});

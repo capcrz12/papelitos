@@ -1,12 +1,19 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator } from 'react-native';
-import { colors, spacing, borderRadius, typography } from '../constants/theme';
+import React from "react";
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ViewStyle,
+  TextStyle,
+  ActivityIndicator,
+} from "react-native";
+import { colors, spacing, borderRadius, typography } from "../constants/theme";
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'success';
-  size?: 'small' | 'medium' | 'large';
+  variant?: "primary" | "secondary" | "danger" | "success";
+  size?: "small" | "medium" | "large";
   disabled?: boolean;
   loading?: boolean;
   style?: ViewStyle;
@@ -15,8 +22,8 @@ interface ButtonProps {
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
-  variant = 'primary',
-  size = 'medium',
+  variant = "primary",
+  size = "medium",
   disabled = false,
   loading = false,
   style,
@@ -32,7 +39,7 @@ export const Button: React.FC<ButtonProps> = ({
   const textStyle = [
     styles.text,
     styles[`text_${size}`],
-    variant === 'secondary' && styles.text_secondary,
+    variant === "secondary" && styles.text_secondary,
   ];
 
   return (
@@ -43,7 +50,9 @@ export const Button: React.FC<ButtonProps> = ({
       activeOpacity={0.7}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? colors.primary : colors.white} />
+        <ActivityIndicator
+          color={variant === "secondary" ? colors.primary : colors.white}
+        />
       ) : (
         <Text style={textStyle}>{title}</Text>
       )}
@@ -54,8 +63,8 @@ export const Button: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     borderRadius: borderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   button_primary: {
     backgroundColor: colors.primary,

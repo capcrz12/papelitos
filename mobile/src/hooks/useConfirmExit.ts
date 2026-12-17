@@ -1,0 +1,47 @@
+import { useCallback, useEffect, useRef } from "react";
+import { Alert } from "react-native";
+import { useNavigation } from "expo-router";
+
+interface ConfirmExitOptions {
+  title: string;
+  message: string;
+  cancelLabel: string;
+}
+
+/**
+ * Pide confirmación antes de abandonar la pantalla, sea con el botón atrás o
+ * navegando. Devuelve una función que autoriza la siguiente salida sin avisar.
+ */
+export function useConfirmExit({
+  title,
+  message,
+  cancelLabel,
+}: ConfirmExitOptions) {
+  const navigation = useNavigation();
+  const allowedRef = useRef(false);
+
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (event) => {
+        if (allowedRef.current) return;
+
+        event.preventDefault();
+        Alert.alert(title, message, [
+          { text: cancelLabel, style: "cancel" },
+          {
+            text: "Salir",
+            style: "destructive",
+            onPress: () => {
+              allowedRef.current = true;
+              navigation.dispatch(event.data.action);
+            },
+          },
+        ]);
+      }),
+    [navigation, title, message, cancelLabel],
+  );
+
+  return useCallback(() => {
+    allowedRef.current = true;
+  }, []);
+}

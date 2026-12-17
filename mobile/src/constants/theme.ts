@@ -7,8 +7,6 @@ export const colors = {
   light: "#e5e7eb",
   gray: "#6b7280",
   white: "#ffffff",
-  team1: "#2563eb",
-  team2: "#ef4444",
 };
 
 export const spacing = {
