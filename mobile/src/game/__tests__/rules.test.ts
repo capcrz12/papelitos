@@ -1,7 +1,12 @@
 import { seededRandom, shuffle } from "../random";
 import { getWinners, sortByScore } from "../results";
 import { getEnabledRounds } from "../rounds";
-import { addNextTeam, getTeamsWithFewPlayers } from "../teams";
+import {
+  addNextTeam,
+  assignRandomTeams,
+  getTeamPlayers,
+  getTeamsWithFewPlayers,
+} from "../teams";
 
 describe("shuffle", () => {
   it("conserva los elementos y no modifica el original", () => {
@@ -36,6 +41,33 @@ describe("equipos", () => {
       { id: "c", name: "C", team: 2 },
     ];
     expect(getTeamsWithFewPlayers(players, [1, 2, 3])).toEqual([2, 3]);
+  });
+});
+
+describe("equipos al azar", () => {
+  const players = Array.from({ length: 8 }, (_, index) => ({
+    id: String(index),
+    name: `Jugador ${index}`,
+    team: 1,
+  }));
+
+  it("reparte a todos en equipos equilibrados", () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const result = assignRandomTeams(players, [1, 2, 4], seededRandom(seed));
+      const sizes = [1, 2, 4].map((id) => getTeamPlayers(result, id).length);
+      expect(sizes.sort()).toEqual([2, 3, 3]);
+      expect(result.map(({ id }) => id).sort()).toEqual(
+        players.map(({ id }) => id),
+      );
+    }
+  });
+
+  it("sortea qué equipo se queda con menos jugadores", () => {
+    const smallest = Array.from({ length: 50 }, (_, seed) => {
+      const result = assignRandomTeams(players, [1, 2, 3], seededRandom(seed));
+      return [1, 2, 3].find((id) => getTeamPlayers(result, id).length === 2);
+    });
+    expect(new Set(smallest).size).toBe(3);
   });
 });
 
