@@ -7,7 +7,11 @@ import { Confetti } from "../src/components/results/Confetti";
 import { Podium } from "../src/components/results/Podium";
 import { getRanking, getWinners, sortByScore } from "../src/game/results";
 import { getRound } from "../src/game/rounds";
-import { getTeam, getTeamPlayers } from "../src/game/teams";
+import {
+  getTeam,
+  getTeamPlayers,
+  getTeamsWithFewPlayers,
+} from "../src/game/teams";
 import { useMatch } from "../src/state/MatchContext";
 
 const teamName = (teamId: number) => getTeam(teamId).name;
@@ -16,9 +20,18 @@ export default function FinalResultsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { setup, result } = useMatch();
-  const { players, teamIds } = setup;
 
   if (!result) return <Redirect href="/" />;
+
+  const { players, teamIds } = result;
+
+  // Los equipos pueden haber cambiado mientras la partida estaba a medias.
+  const startRematch = () => {
+    const isReady =
+      getTeamsWithFewPlayers(setup.players, setup.teamIds).length === 0;
+    if (isReady) router.replace("/word-submission");
+    else router.dismissTo("/teams");
+  };
 
   const winners = getWinners(result, teamIds);
   const winner =
@@ -55,11 +68,7 @@ export default function FinalResultsScreen() {
         <Podium ranking={getRanking(result, teamIds)} result={result} />
 
         <View style={styles.actions}>
-          <Button
-            title="Revancha"
-            onPress={() => router.replace("/word-submission")}
-            size="large"
-          />
+          <Button title="Revancha" onPress={startRematch} size="large" />
           <Button
             title="Cambiar equipos"
             onPress={() => router.dismissTo("/teams")}

@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
-  ScrollView,
+  KeyboardAvoidingView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,6 +12,7 @@ import { AnimatePresence, MotiView } from "moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
+  FormScrollView,
   GradientScreen,
   Input,
   LoadingOverlay,
@@ -21,6 +22,17 @@ import { getTeam } from "../src/game/teams";
 import { findRepeatedWord, MAX_WORD_LENGTH } from "../src/game/words";
 import { useConfirmExit } from "../src/hooks/useConfirmExit";
 import { useMatch } from "../src/state/MatchContext";
+import {
+  clearWordDraft,
+  createEmptyWords,
+  getPendingPlayer,
+  hasWords,
+  loadWordDraft,
+  saveWordDraft,
+  type WordDraft,
+} from "../src/state/wordDraftStorage";
+
+const discardDraft = () => void clearWordDraft();
 
 export default function WordSubmissionScreen() {
   const router = useRouter();
@@ -29,27 +41,74 @@ export default function WordSubmissionScreen() {
   const { players } = setup;
   const { wordsPerPlayer } = setup.settings;
 
-  const createEmptyWords = () =>
-    Array.from({ length: wordsPerPlayer }, () => "");
-
-  const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
+  const [submitted, setSubmitted] = useState<WordDraft["submitted"]>({});
   const [revealInput, setRevealInput] = useState(false);
-  const [currentWords, setCurrentWords] = useState(createEmptyWords);
-  const [allWords, setAllWords] = useState<string[]>([]);
+  const [currentWords, setCurrentWords] = useState(() =>
+    createEmptyWords(wordsPerPlayer),
+  );
+  const [isDraftLoaded, setIsDraftLoaded] = useState(false);
   const [isPreparingGame, setIsPreparingGame] = useState(false);
 
-  const currentPlayer = players[currentPlayerIndex];
-  const isLastPlayer = currentPlayerIndex === players.length - 1;
+  const currentPlayer = getPendingPlayer(players, submitted);
+  const currentPlayerId = currentPlayer?.id;
+  const submittedCount = Object.keys(submitted).length;
+  const isLastPlayer = submittedCount === players.length - 1;
+
+  // Solo hay borrador si la app se cerró mientras se escribían las palabras.
+  useEffect(() => {
+    let isMounted = true;
+    void loadWordDraft(players, wordsPerPlayer).then((draft) => {
+      if (!isMounted) return;
+      setIsDraftLoaded(true);
+      if (!draft) return;
+
+      setSubmitted(draft.submitted);
+      setCurrentWords(draft.typing.words);
+      Alert.alert(
+        "Palabras recuperadas",
+        "La carga de palabras se quedó a medias. Podéis seguir donde estabais.",
+        [
+          {
+            text: "Empezar de cero",
+            style: "destructive",
+            onPress: () => {
+              setSubmitted({});
+              setCurrentWords(createEmptyWords(wordsPerPlayer));
+              setRevealInput(false);
+            },
+          },
+          { text: "Seguir", style: "cancel" },
+        ],
+      );
+    });
+    return () => {
+      isMounted = false;
+    };
+    // Los jugadores y los ajustes no cambian mientras se ve esta pantalla.
+  }, [players, wordsPerPlayer]);
+
+  // Hasta terminar la carga no se guarda, para no pisar el borrador anterior.
+  useEffect(() => {
+    if (!isDraftLoaded || !currentPlayerId) return;
+    const draft: WordDraft = {
+      wordsPerPlayer,
+      submitted,
+      typing: { playerId: currentPlayerId, words: currentWords },
+    };
+    void (hasWords(draft) ? saveWordDraft(draft) : clearWordDraft());
+  }, [isDraftLoaded, currentPlayerId, wordsPerPlayer, submitted, currentWords]);
 
   const allowExit = useConfirmExit({
     enabled:
-      allWords.length > 0 || currentWords.some((word) => word.trim() !== ""),
+      submittedCount > 0 || currentWords.some((word) => word.trim() !== ""),
     title: "Salir de la carga de palabras",
     message: "Se perderán las palabras escritas. ¿Quieres salir?",
     cancelLabel: "Seguir escribiendo",
+    onExit: discardDraft,
   });
 
   const submitCurrentPlayerWords = () => {
+    if (!currentPlayer) return;
     const cleaned = currentWords.map((word) => word.trim()).filter(Boolean);
 
     if (cleaned.length !== wordsPerPlayer) {
@@ -60,6 +119,7 @@ export default function WordSubmissionScreen() {
       return;
     }
 
+    const allWords = Object.values(submitted).flat();
     const repeated = findRepeatedWord(cleaned, allWords);
     if (repeated) {
       Alert.alert(
@@ -69,21 +129,18 @@ export default function WordSubmissionScreen() {
       return;
     }
 
-    const nextAllWords = [...allWords, ...cleaned];
-
     if (isLastPlayer) {
       setIsPreparingGame(true);
       setTimeout(() => {
-        startMatch(nextAllWords);
+        startMatch([...allWords, ...cleaned]);
         allowExit();
         router.replace("/game");
       }, 700);
       return;
     }
 
-    setAllWords(nextAllWords);
-    setCurrentPlayerIndex((previous) => previous + 1);
-    setCurrentWords(createEmptyWords());
+    setSubmitted({ ...submitted, [currentPlayer.id]: cleaned });
+    setCurrentWords(createEmptyWords(wordsPerPlayer));
     setRevealInput(false);
   };
 
@@ -107,95 +164,100 @@ export default function WordSubmissionScreen() {
     );
   }
 
+  if (!isDraftLoaded) return <GradientScreen />;
+
   const currentTeam = getTeam(currentPlayer.team);
 
   return (
     <GradientScreen>
-      <ScreenHeader
-        title="Carga de palabras"
-        subtitle={`Jugador ${currentPlayerIndex + 1} de ${players.length}`}
-      />
+      <KeyboardAvoidingView style={styles.keyboardArea} behavior="padding">
+        <ScreenHeader
+          title="Carga de palabras"
+          subtitle={`Jugador ${submittedCount + 1} de ${players.length}`}
+        />
 
-      <AnimatePresence>
-        {!revealInput ? (
-          <MotiView
-            key="handoff"
-            from={{ opacity: 0, scale: 0.96, translateY: 16 }}
-            animate={{ opacity: 1, scale: 1, translateY: 0 }}
-            exit={{ opacity: 0, scale: 0.96, translateY: -16 }}
-            transition={{ type: "timing", duration: 300 }}
-            style={styles.handoffCard}
-          >
-            <Text style={styles.handoffTitle}>Pasa el dispositivo a:</Text>
-            <Text style={[styles.playerName, { color: currentTeam.textColor }]}>
-              {currentPlayer.name}
-            </Text>
-            <Text style={styles.playerTeam}>{currentTeam.name}</Text>
-            <Button
-              title="Ya lo tiene"
-              onPress={() => setRevealInput(true)}
-              variant="primary"
-              size="large"
-            />
-          </MotiView>
-        ) : (
-          <MotiView
-            key="form"
-            from={{ opacity: 0, translateY: 16 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            exit={{ opacity: 0, translateY: -16 }}
-            transition={{ type: "timing", duration: 260 }}
-            style={styles.revealArea}
-          >
-            <ScrollView
-              style={styles.form}
-              contentContainerStyle={styles.formContent}
-              keyboardShouldPersistTaps="handled"
+        <AnimatePresence>
+          {!revealInput ? (
+            <MotiView
+              key="handoff"
+              from={{ opacity: 0, scale: 0.96, translateY: 16 }}
+              animate={{ opacity: 1, scale: 1, translateY: 0 }}
+              exit={{ opacity: 0, scale: 0.96, translateY: -16 }}
+              transition={{ type: "timing", duration: 300 }}
+              style={styles.handoffCard}
             >
-              {currentWords.map((word, index) => (
-                <MotiView
-                  key={`${currentPlayer.id}_${index}`}
-                  from={{ opacity: 0, translateX: -14 }}
-                  animate={{ opacity: 1, translateX: 0 }}
-                  transition={{
-                    type: "timing",
-                    duration: 260,
-                    delay: index * 55,
-                  }}
-                  style={styles.wordCard}
-                >
-                  <Text style={styles.wordLabel}>Palabra {index + 1}</Text>
-                  <Input
-                    value={word}
-                    onChangeText={(value) => updateWord(index, value)}
-                    placeholder={`Escribe palabra ${index + 1}`}
-                    autoCorrect={false}
-                    maxLength={MAX_WORD_LENGTH}
-                  />
-                </MotiView>
-              ))}
-            </ScrollView>
-
-            <View
-              style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}
-            >
-              <TouchableOpacity onPress={() => setRevealInput(false)}>
-                <Text style={styles.backLink}>Ocultar y volver</Text>
-              </TouchableOpacity>
+              <Text style={styles.handoffTitle}>Pasa el dispositivo a:</Text>
+              <Text
+                style={[styles.playerName, { color: currentTeam.textColor }]}
+              >
+                {currentPlayer.name}
+              </Text>
+              <Text style={styles.playerTeam}>{currentTeam.name}</Text>
               <Button
-                title={
-                  isLastPlayer
-                    ? "Empezar partida"
-                    : "Guardar y siguiente jugador"
-                }
-                onPress={submitCurrentPlayerWords}
+                title="Ya lo tiene"
+                onPress={() => setRevealInput(true)}
                 variant="primary"
                 size="large"
               />
-            </View>
-          </MotiView>
-        )}
-      </AnimatePresence>
+            </MotiView>
+          ) : (
+            <MotiView
+              key="form"
+              from={{ opacity: 0, translateY: 16 }}
+              animate={{ opacity: 1, translateY: 0 }}
+              exit={{ opacity: 0, translateY: -16 }}
+              transition={{ type: "timing", duration: 260 }}
+              style={styles.revealArea}
+            >
+              <FormScrollView
+                style={styles.form}
+                contentContainerStyle={styles.formContent}
+              >
+                {currentWords.map((word, index) => (
+                  <MotiView
+                    key={`${currentPlayer.id}_${index}`}
+                    from={{ opacity: 0, translateX: -14 }}
+                    animate={{ opacity: 1, translateX: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 260,
+                      delay: index * 55,
+                    }}
+                    style={styles.wordCard}
+                  >
+                    <Text style={styles.wordLabel}>Palabra {index + 1}</Text>
+                    <Input
+                      value={word}
+                      onChangeText={(value) => updateWord(index, value)}
+                      placeholder={`Escribe palabra ${index + 1}`}
+                      autoCorrect={false}
+                      maxLength={MAX_WORD_LENGTH}
+                    />
+                  </MotiView>
+                ))}
+              </FormScrollView>
+
+              <View
+                style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}
+              >
+                <TouchableOpacity onPress={() => setRevealInput(false)}>
+                  <Text style={styles.backLink}>Ocultar y volver</Text>
+                </TouchableOpacity>
+                <Button
+                  title={
+                    isLastPlayer
+                      ? "Empezar partida"
+                      : "Guardar y siguiente jugador"
+                  }
+                  onPress={submitCurrentPlayerWords}
+                  variant="primary"
+                  size="large"
+                />
+              </View>
+            </MotiView>
+          )}
+        </AnimatePresence>
+      </KeyboardAvoidingView>
       <LoadingOverlay visible={isPreparingGame} title="Mezclando palabras..." />
     </GradientScreen>
   );
@@ -239,6 +301,9 @@ const styles = StyleSheet.create({
     color: "#374151",
     marginBottom: 8,
     fontWeight: "600",
+  },
+  keyboardArea: {
+    flex: 1,
   },
   form: {
     flex: 1,

@@ -14,7 +14,7 @@ src/
 
 - `game/match.ts` contiene las reglas como un reducer puro: cada acción devuelve un estado nuevo.
 - `game/teams.ts` y `game/rounds.ts` son el único sitio donde se definen equipos y rondas.
-- `state/MatchContext.tsx` comparte los datos entre pantallas. Jugadores, equipos y ajustes se guardan en el dispositivo con `setupStorage.ts`, y la partida en curso con `matchStorage.ts`. Si cambia lo que se guarda, hay que actualizar la política de privacidad.
+- `state/MatchContext.tsx` comparte los datos entre pantallas. Jugadores, equipos y ajustes se guardan en el dispositivo con `setupStorage.ts`, la partida en curso con `matchStorage.ts` y las palabras que se están escribiendo con `wordDraftStorage.ts`. Si cambia lo que se guarda, hay que actualizar la política de privacidad.
 
 ## Comprobaciones
 

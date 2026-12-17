@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { DEFAULT_SETTINGS } from "../game/settings";
+import { DEFAULT_SETTINGS, withPreferences } from "../game/settings";
 import {
   addNextTeam,
   assignRandomTeams,
@@ -13,6 +13,7 @@ import {
 } from "../game/teams";
 import { clearMatch, type SavedMatch } from "./matchStorage";
 import { loadSetup, saveSetup } from "./setupStorage";
+import { clearWordDraft } from "./wordDraftStorage";
 import type { MatchResult, MatchSettings, MatchSetup } from "../game/types";
 
 interface MatchContextValue {
@@ -104,18 +105,26 @@ export function MatchProvider({ children }: { children: React.ReactNode }) {
       saveSettings: (settings) =>
         setSetup((previous) => ({ ...previous, settings })),
       startMatch: (newWords) => {
+        void clearWordDraft();
         setWords(newWords);
         setResumedMatch(null);
       },
+      // La partida lleva sus propios jugadores y reglas: `setup` no se toca
+      // para no perder lo que se haya cambiado desde entonces.
       resumeMatch: (saved) => {
-        setSetup(saved.match.setup);
-        setWords(saved.match.words);
-        setResumedMatch(saved);
+        const { match } = saved;
+        const settings = withPreferences(match.setup.settings, setup.settings);
+        setWords(match.words);
+        setResumedMatch({
+          ...saved,
+          match: { ...match, setup: { ...match.setup, settings } },
+        });
       },
       setResult,
       clearPlayers: () => {
         // La partida a medias también contiene los nombres.
         void clearMatch();
+        void clearWordDraft();
         setSetup((previous) => ({
           ...previous,
           players: [],
