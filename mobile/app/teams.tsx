@@ -3,8 +3,8 @@ import {
   Alert,
   Animated,
   Easing,
+  KeyboardAvoidingView,
   LayoutAnimation,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
+  FormScrollView,
   GradientScreen,
   Input,
   LoadingOverlay,
@@ -28,6 +29,7 @@ import {
   MIN_TEAMS,
 } from "../src/game/teams";
 import { formatRules } from "../src/game/settings";
+import { normalizeWord } from "../src/game/words";
 import { useMatch } from "../src/state/MatchContext";
 
 const animateNextLayout = () =>
@@ -112,6 +114,15 @@ export default function TeamsScreen() {
       return;
     }
 
+    const normalized = normalizeWord(name);
+    if (players.some((player) => normalizeWord(player.name) === normalized)) {
+      Alert.alert(
+        "Nombre repetido",
+        `Ya hay alguien que se llama ${name}. Añade un apellido o un apodo para distinguiros.`,
+      );
+      return;
+    }
+
     animateNextLayout();
     addPlayer(name, teamId);
     setDraftName(teamId, "");
@@ -159,137 +170,138 @@ export default function TeamsScreen() {
 
   return (
     <GradientScreen>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <View>
-          <Text style={styles.title}>Equipos</Text>
-          <Text style={styles.subtitle}>
-            Minimal, directo y sin pasos extra
-          </Text>
+      <KeyboardAvoidingView style={styles.keyboardArea} behavior="padding">
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+          <View>
+            <Text style={styles.title}>Equipos</Text>
+            <Text style={styles.subtitle}>
+              Minimal, directo y sin pasos extra
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={() => router.push("/config")}
+          >
+            <Ionicons name="options-outline" size={18} color="#0f172a" />
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          style={styles.settingsButton}
-          onPress={() => router.push("/config")}
+
+        <FormScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
         >
-          <Ionicons name="options-outline" size={18} color="#0f172a" />
-        </TouchableOpacity>
-      </View>
+          {teamIds.map((teamId) => {
+            const team = getTeam(teamId);
+            const teamPlayers = getTeamPlayers(players, teamId);
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {teamIds.map((teamId) => {
-          const team = getTeam(teamId);
-          const teamPlayers = getTeamPlayers(players, teamId);
+            return (
+              <View
+                key={teamId}
+                style={[
+                  styles.teamCard,
+                  { backgroundColor: team.tint, borderColor: team.border },
+                ]}
+              >
+                <View style={styles.teamHeader}>
+                  <View style={styles.teamIdentity}>
+                    <View
+                      style={[styles.teamDot, { backgroundColor: team.dot }]}
+                    />
+                    <View style={styles.teamTitleWrap}>
+                      <Text style={styles.teamTitle}>{team.name}</Text>
+                      <Text style={styles.teamMeta}>
+                        {teamPlayers.length}{" "}
+                        {teamPlayers.length === 1 ? "jugador" : "jugadores"}
+                      </Text>
+                    </View>
+                  </View>
+                  {teamIds.length > MIN_TEAMS && (
+                    <TouchableOpacity
+                      style={styles.removeTeamButton}
+                      onPress={() => handleRemoveTeam(teamId)}
+                    >
+                      <Text style={styles.removeTeamButtonText}>Quitar</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
 
-          return (
-            <View
-              key={teamId}
-              style={[
-                styles.teamCard,
-                { backgroundColor: team.tint, borderColor: team.border },
-              ]}
-            >
-              <View style={styles.teamHeader}>
-                <View style={styles.teamIdentity}>
-                  <View
-                    style={[styles.teamDot, { backgroundColor: team.dot }]}
-                  />
-                  <View style={styles.teamTitleWrap}>
-                    <Text style={styles.teamTitle}>{team.name}</Text>
-                    <Text style={styles.teamMeta}>
-                      {teamPlayers.length}{" "}
-                      {teamPlayers.length === 1 ? "jugador" : "jugadores"}
+                <Input
+                  placeholder="Nombre del jugador"
+                  value={draftNames[teamId] ?? ""}
+                  onChangeText={(value) => setDraftName(teamId, value)}
+                  onSubmitEditing={() => submitPlayer(teamId)}
+                />
+
+                <View style={styles.addPlayerRowCompact}>
+                  <View style={styles.addPlayerInputWrap}>
+                    <Text style={styles.addPlayerHint}>
+                      Agregar jugador a {team.name}
                     </Text>
                   </View>
-                </View>
-                {teamIds.length > MIN_TEAMS && (
                   <TouchableOpacity
-                    style={styles.removeTeamButton}
-                    onPress={() => handleRemoveTeam(teamId)}
+                    style={styles.addPlayerButton}
+                    onPress={() => submitPlayer(teamId)}
                   >
-                    <Text style={styles.removeTeamButtonText}>Quitar</Text>
+                    <Ionicons name="add" size={18} color="#ffffff" />
                   </TouchableOpacity>
-                )}
-              </View>
-
-              <Input
-                placeholder="Nombre del jugador"
-                value={draftNames[teamId] ?? ""}
-                onChangeText={(value) => setDraftName(teamId, value)}
-                onSubmitEditing={() => submitPlayer(teamId)}
-              />
-
-              <View style={styles.addPlayerRowCompact}>
-                <View style={styles.addPlayerInputWrap}>
-                  <Text style={styles.addPlayerHint}>
-                    Agregar jugador a {team.name}
-                  </Text>
                 </View>
-                <TouchableOpacity
-                  style={styles.addPlayerButton}
-                  onPress={() => submitPlayer(teamId)}
-                >
-                  <Ionicons name="add" size={18} color="#ffffff" />
-                </TouchableOpacity>
-              </View>
 
-              <View style={styles.playerList}>
-                {teamPlayers.length === 0 ? (
-                  <Text style={styles.emptyText}>Sin jugadores</Text>
-                ) : (
-                  teamPlayers.map((player) => (
-                    <View key={player.id} style={styles.playerChip}>
-                      <Text style={styles.playerChipText}>{player.name}</Text>
-                      <TouchableOpacity
-                        onPress={() => handleRemovePlayer(player.id)}
-                      >
-                        <Ionicons name="close" size={16} color="#dc2626" />
-                      </TouchableOpacity>
-                    </View>
-                  ))
-                )}
+                <View style={styles.playerList}>
+                  {teamPlayers.length === 0 ? (
+                    <Text style={styles.emptyText}>Sin jugadores</Text>
+                  ) : (
+                    teamPlayers.map((player) => (
+                      <View key={player.id} style={styles.playerChip}>
+                        <Text style={styles.playerChipText}>{player.name}</Text>
+                        <TouchableOpacity
+                          onPress={() => handleRemovePlayer(player.id)}
+                        >
+                          <Ionicons name="close" size={16} color="#dc2626" />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  )}
+                </View>
               </View>
-            </View>
-          );
-        })}
+            );
+          })}
 
-        <View style={styles.teamActions}>
-          <TouchableOpacity style={styles.teamAction} onPress={handleAddTeam}>
-            <Ionicons name="add" size={18} color="#0f172a" />
-            <Text style={styles.teamActionText}>Agregar equipo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.teamAction}
-            onPress={handleShuffleTeams}
-          >
-            <Ionicons name="shuffle" size={18} color="#0f172a" />
-            <Text style={styles.teamActionText}>Equipos al azar</Text>
-          </TouchableOpacity>
+          <View style={styles.teamActions}>
+            <TouchableOpacity style={styles.teamAction} onPress={handleAddTeam}>
+              <Ionicons name="add" size={18} color="#0f172a" />
+              <Text style={styles.teamActionText}>Agregar equipo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.teamAction}
+              onPress={handleShuffleTeams}
+            >
+              <Ionicons name="shuffle" size={18} color="#0f172a" />
+              <Text style={styles.teamActionText}>Equipos al azar</Text>
+            </TouchableOpacity>
+          </View>
+
+          {players.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearPlayers}
+              onPress={confirmClearPlayers}
+            >
+              <Text style={styles.clearPlayersText}>Borrar jugadores</Text>
+            </TouchableOpacity>
+          )}
+        </FormScrollView>
+
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
+          <Text style={styles.footerText}>{formatRules(settings)}</Text>
+          <Animated.View style={{ transform: [{ scale: pulse }] }}>
+            <Button
+              title="Comenzar partida"
+              onPress={startMatch}
+              variant="primary"
+              size="large"
+            />
+          </Animated.View>
         </View>
-
-        {players.length > 0 && (
-          <TouchableOpacity
-            style={styles.clearPlayers}
-            onPress={confirmClearPlayers}
-          >
-            <Text style={styles.clearPlayersText}>Borrar jugadores</Text>
-          </TouchableOpacity>
-        )}
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Text style={styles.footerText}>{formatRules(settings)}</Text>
-        <Animated.View style={{ transform: [{ scale: pulse }] }}>
-          <Button
-            title="Comenzar partida"
-            onPress={startMatch}
-            variant="primary"
-            size="large"
-          />
-        </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
 
       <LoadingOverlay
         visible={isStartingMatch}
@@ -327,6 +339,9 @@ const styles = StyleSheet.create({
     borderColor: "#e2e8f0",
     alignItems: "center",
     justifyContent: "center",
+  },
+  keyboardArea: {
+    flex: 1,
   },
   scroll: {
     flex: 1,

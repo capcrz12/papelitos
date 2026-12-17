@@ -28,6 +28,9 @@ export type TeamScores = Record<number, number>;
 export type PlayerScores = Record<string, number>;
 
 export interface MatchResult {
+  /** Quienes jugaron la partida, aunque después cambien los equipos. */
+  players: Player[];
+  teamIds: number[];
   teamScores: TeamScores;
   roundWins: TeamScores;
   playerScores: PlayerScores;

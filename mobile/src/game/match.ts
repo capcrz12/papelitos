@@ -113,6 +113,8 @@ export const canSkip = (state: MatchState): boolean =>
   (state.skipsLeft === null || state.skipsLeft > 0);
 
 export const getMatchResult = (state: MatchState): MatchResult => ({
+  players: state.setup.players,
+  teamIds: state.setup.teamIds,
   teamScores: state.teamScores,
   roundWins: state.roundWins,
   playerScores: state.playerScores,

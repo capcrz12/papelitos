@@ -9,6 +9,8 @@ interface ConfirmExitOptions {
   cancelLabel: string;
   /** Se llama al intentar salir, antes de mostrar el aviso. */
   onAttempt?: () => void;
+  /** Se llama al confirmar la salida. */
+  onExit?: () => void;
 }
 
 /**
@@ -21,6 +23,7 @@ export function useConfirmExit({
   message,
   cancelLabel,
   onAttempt,
+  onExit,
 }: ConfirmExitOptions) {
   const navigation = useNavigation();
   const allowedRef = useRef(false);
@@ -39,12 +42,13 @@ export function useConfirmExit({
             style: "destructive",
             onPress: () => {
               allowedRef.current = true;
+              onExit?.();
               navigation.dispatch(event.data.action);
             },
           },
         ]);
       }),
-    [navigation, enabled, title, message, cancelLabel, onAttempt],
+    [navigation, enabled, title, message, cancelLabel, onAttempt, onExit],
   );
 
   return useCallback(() => {

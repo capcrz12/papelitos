@@ -6,6 +6,12 @@ export type MatchRules = Pick<
   "timePerTurn" | "wordsPerPlayer" | "skipsPerTurn" | "rounds"
 >;
 
+/** Conserva las reglas de una partida, pero con las preferencias actuales. */
+export const withPreferences = (
+  settings: MatchSettings,
+  { showIndividualStats, sound, vibration }: MatchSettings,
+): MatchSettings => ({ ...settings, showIndividualStats, sound, vibration });
+
 export interface GameMode {
   id: string;
   name: string;

@@ -31,10 +31,11 @@ const COUNTDOWN_SECONDS = 3;
 const DOUBLE_TAP_MS = 350;
 
 export default function GameScreen() {
-  const { setup, words } = useMatch();
+  const { setup, words, resumedMatch } = useMatch();
+  const { players } = resumedMatch?.match.setup ?? setup;
   const router = useRouter();
 
-  if (setup.players.length === 0 || words.length === 0) {
+  if (players.length === 0 || words.length === 0) {
     return (
       <GradientScreen style={styles.centerFallback}>
         <Text style={styles.fallbackText}>
@@ -55,19 +56,19 @@ export default function GameScreen() {
 
 function Match() {
   const { setup, words, resumedMatch, setResult } = useMatch();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const sounds = useSoundEffects(setup.settings.sound);
-  const haptics = setup.settings.vibration ? vibrate : null;
-  const acceptTap = useTapGuard(DOUBLE_TAP_MS);
-  useKeepAwake();
   const [match, dispatch] = useReducer(
     matchReducer,
     null,
     () =>
       resumedMatch?.match ?? createMatch({ setup, words, seed: createSeed() }),
   );
-  const { timePerTurn } = setup.settings;
+  const { timePerTurn, sound, vibration } = match.setup.settings;
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const sounds = useSoundEffects(sound);
+  const haptics = vibration ? vibrate : null;
+  const acceptTap = useTapGuard(DOUBLE_TAP_MS);
+  useKeepAwake();
   const turnTimeLeftRef = useRef(resumedMatch?.turnTimeLeft ?? timePerTurn);
 
   const { phase } = match;

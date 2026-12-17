@@ -48,6 +48,7 @@ const createMatch = async () => {
   ["Carla", "Dani"].forEach((name) => addPlayer(1, name));
   press("Comenzar partida");
   wait(1000);
+  await finishStorage();
 };
 
 const writeWords = (words: string[]) => {
@@ -100,6 +101,7 @@ it("juega una partida completa hasta el resultado", async () => {
 
   press("Revancha");
   expect(getPathname()).toBe("/word-submission");
+  await finishStorage();
   expect(screen.getByText("Jugador 1 de 4")).toBeTruthy();
   expect(screen.getByText("Ana")).toBeTruthy();
 });
@@ -118,6 +120,7 @@ it("reparte al azar a jugadores apuntados en un solo equipo", async () => {
   expect(screen.getAllByText("2 jugadores")).toHaveLength(2);
   press("Comenzar partida");
   wait(1000);
+  await finishStorage();
   expect(getPathname()).toBe("/word-submission");
   alert.mockRestore();
 });
@@ -174,6 +177,81 @@ it("continúa una partida a medias después de cerrar la app", async () => {
   expect(screen.getByText("Ana acertó 1 palabra en su turno.")).toBeTruthy();
 });
 
+it("continuar una partida no deshace los cambios hechos después", async () => {
+  await createMatch();
+  submitAllWords();
+  press("Listo");
+  press("Salir de la partida");
+  // Sin confirmar la salida se vuelve a abrir la app, como si se cerrase.
+  await finishStorage();
+  screen.unmount();
+
+  await openApp();
+  press("Nueva partida");
+  addPlayer(0, "Eva");
+  act(() => router.push("/config"));
+  fireEvent(screen.getByLabelText("Sonido"), "valueChange", false);
+  press("Guardar y volver");
+  await finishStorage();
+  act(() => router.dismissTo("/"));
+  await finishStorage();
+
+  press("Continuar");
+  jest.mocked(createAudioPlayer).mock.results.forEach(({ value }) => {
+    value.play.mockClear();
+  });
+  startTurn();
+  await finishStorage();
+  jest.mocked(createAudioPlayer).mock.results.forEach(({ value }) => {
+    expect(value.play).not.toHaveBeenCalled();
+  });
+  screen.unmount();
+
+  await openApp();
+  press("Nueva partida");
+  expect(screen.getByText("Eva")).toBeTruthy();
+});
+
+it("recupera las palabras si la app se cierra mientras se escriben", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await createMatch();
+  writeWords(["sol", "mar", "pez"]);
+  press("Guardar y siguiente jugador");
+  writeWords(["luna"]);
+  await finishStorage();
+  screen.unmount();
+
+  await openApp();
+  press("Jugar");
+  press("Comenzar partida");
+  wait(1000);
+  await finishStorage();
+  expect(alert.mock.calls[0][0]).toBe("Palabras recuperadas");
+  expect(screen.getByText("Jugador 2 de 4")).toBeTruthy();
+  expect(screen.queryByDisplayValue("luna")).toBeNull();
+  press("Ya lo tiene");
+  expect(screen.getByDisplayValue("luna")).toBeTruthy();
+
+  const buttons = alert.mock.calls[0][2];
+  act(() =>
+    buttons?.find(({ text }) => text === "Empezar de cero")?.onPress?.(),
+  );
+  expect(screen.getByText("Jugador 1 de 4")).toBeTruthy();
+  await finishStorage();
+  expect(await AsyncStorage.getItem("querule.words.v1")).toBeNull();
+  alert.mockRestore();
+});
+
+it("no admite dos jugadores con el mismo nombre", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await openApp("/teams");
+  addPlayer(0, "Inés");
+  addPlayer(1, "ines ");
+  expect(alert).toHaveBeenCalledWith("Nombre repetido", expect.any(String));
+  expect(screen.getAllByText("1 jugador")).toHaveLength(1);
+  alert.mockRestore();
+});
+
 it("no suena ni vibra si se desactiva en los ajustes", async () => {
   await openApp();
   act(() => router.push("/config"));
@@ -184,6 +262,7 @@ it("no suena ni vibra si se desactiva en los ajustes", async () => {
   ["Carla", "Dani"].forEach((name) => addPlayer(1, name));
   press("Comenzar partida");
   wait(1000);
+  await finishStorage();
   submitAllWords();
   jest.mocked(createAudioPlayer).mock.results.forEach(({ value }) => {
     value.play.mockClear();
@@ -263,6 +342,8 @@ it("pide confirmación antes de perder las palabras escritas", async () => {
   act(() => buttons?.find(({ text }) => text === "Salir")?.onPress?.());
   wait(1000);
   expect(getPathname()).toBe("/teams");
+  await finishStorage();
+  expect(await AsyncStorage.getItem("querule.words.v1")).toBeNull();
   alert.mockRestore();
 });
 

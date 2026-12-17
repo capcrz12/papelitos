@@ -14,7 +14,7 @@ const SECTIONS = [
   },
   {
     title: "Datos de la partida",
-    text: "Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Si dejas una partida a medias, también se guardan sus palabras y puntuaciones para que puedas continuarla, y se borran al terminarla o al sustituirla por otra. Puedes borrar los nombres, los equipos y la partida a medias con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación.",
+    text: "Los nombres de los jugadores, sus equipos, los ajustes, las palabras y las puntuaciones se usan solo para jugar, y la aplicación no los envía a ningún servidor. Los nombres, los equipos y los ajustes se guardan en tu dispositivo para que no tengas que volver a introducirlos en la siguiente partida. Si la aplicación se cierra mientras se escriben las palabras, se conservan para que podáis seguir, y se borran al empezar la partida o al salir de esa pantalla. Si dejas una partida a medias, también se guardan sus palabras y puntuaciones para que puedas continuarla, y se borran al terminarla o al sustituirla por otra. Puedes borrar los nombres, los equipos, las palabras y la partida a medias con el botón «Borrar jugadores», y todos los datos guardados al desinstalar la aplicación.",
   },
   {
     title: "Permisos",
