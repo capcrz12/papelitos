@@ -13,6 +13,7 @@ import {
   getTeamPlayers,
   getTeamsWithFewPlayers,
 } from "../src/game/teams";
+import { useReviewRequest } from "../src/hooks/useReviewRequest";
 import { useMatch } from "../src/state/MatchContext";
 
 const teamName = (teamId: number) => getTeam(teamId).name;
@@ -21,6 +22,7 @@ export default function FinalResultsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { setup, result } = useMatch();
+  const cancelReview = useReviewRequest(result !== null);
 
   if (!result) return <Redirect href="/" />;
 
@@ -70,7 +72,7 @@ export default function FinalResultsScreen() {
 
         <View style={styles.actions}>
           <Button title="Revancha" onPress={startRematch} size="large" />
-          <ShareResult result={result} />
+          <ShareResult result={result} onShare={cancelReview} />
           <Button
             title="Cambiar equipos"
             onPress={() => router.dismissTo("/teams")}

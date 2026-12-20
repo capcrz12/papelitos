@@ -6,12 +6,19 @@ import type { MatchResult } from "../../game/types";
 import { Button } from "../Button";
 import { ShareCard } from "./ShareCard";
 
+interface ShareResultProps {
+  result: MatchResult;
+  /** Se llama al pulsar el botón. */
+  onShare: () => void;
+}
+
 /** Botón que convierte el resultado en una imagen y abre el menú de compartir. */
-export function ShareResult({ result }: { result: MatchResult }) {
+export function ShareResult({ result, onShare }: ShareResultProps) {
   const cardRef = useRef<View>(null);
   const [isSharing, setIsSharing] = useState(false);
 
   const share = async () => {
+    onShare();
     setIsSharing(true);
     try {
       const uri = await captureRef(cardRef, { format: "png" });
