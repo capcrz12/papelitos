@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GradientScreen, PaperSlips } from "../src/components";
 import { getCurrentPlayer, getCurrentRoundId } from "../src/game/match";
 import { getRound } from "../src/game/rounds";
+import { useUpdatePrompt } from "../src/hooks/useUpdatePrompt";
 import { useMatch } from "../src/state/MatchContext";
 import { loadMatch, type SavedMatch } from "../src/state/matchStorage";
 
@@ -18,6 +19,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { resumeMatch } = useMatch();
   const [saved, setSaved] = useState<SavedMatch | null>(null);
+  useUpdatePrompt();
 
   useFocusEffect(
     useCallback(() => {

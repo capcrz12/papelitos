@@ -31,6 +31,10 @@ jest.mock("expo-store-review", () => ({
   isAvailableAsync: jest.fn(async () => true),
   requestReview: jest.fn(async () => {}),
 }));
+jest.mock("expo-in-app-updates", () => ({
+  checkForUpdate: jest.fn(async () => ({ updateAvailable: false })),
+  startUpdate: jest.fn(async () => true),
+}));
 jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => {}) }));
 jest.mock("react-native-view-shot", () => ({
   captureRef: jest.fn(async () => "file:///resultado.png"),
